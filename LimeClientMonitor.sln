@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Monitor.Data", "Monitor.Dat
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Monitor.Core", "Monitor.Core\Monitor.Core.csproj", "{6565C64D-B000-4040-AAE5-6A6CFE84464F}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Monitor.Constants", "Monitor.Constants\Monitor.Constants.csproj", "{73D3E29E-8654-442F-A795-0D7BC42373B7}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -27,6 +29,10 @@ Global
 		{6565C64D-B000-4040-AAE5-6A6CFE84464F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6565C64D-B000-4040-AAE5-6A6CFE84464F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6565C64D-B000-4040-AAE5-6A6CFE84464F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{73D3E29E-8654-442F-A795-0D7BC42373B7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{73D3E29E-8654-442F-A795-0D7BC42373B7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{73D3E29E-8654-442F-A795-0D7BC42373B7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{73D3E29E-8654-442F-A795-0D7BC42373B7}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
