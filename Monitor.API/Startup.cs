@@ -16,9 +16,18 @@ public class Startup
     public void ConfigureServices(IServiceCollection services)
     {
         services.AddDbContext<BorneoContext>(options =>
-            options.UseSqlServer(Configuration.GetConnectionString(AppConstants.ConnectionStringName)));
+            options.UseSqlServer(Configuration.GetConnectionString(AppConstants.DatabaseConnectionString)));
+
+        services.AddStackExchangeRedisCache(opt =>
+        {
+            opt.Configuration = Configuration.GetConnectionString(AppConstants.RedisConnectionString);
+            opt.InstanceName = "Monitor";
+        });
+
+        //services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<exmapleOfRequest>());
 
         services.AddControllers();
+        services.AddOpenApi();
 
         services.AddSwaggerGen(c =>
         {
@@ -32,6 +41,10 @@ public class Startup
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
     {
+        app.UseHttpsRedirection();
+
+        app.UseAuthorization();
+
         if (env.IsDevelopment())
         {
             app.UseDeveloperExceptionPage();
@@ -44,10 +57,15 @@ public class Startup
         }
 
         app.UseRouting();
+        
         app.UseStaticFiles();
         app.UseAuthorization();
+
         app.UseEndpoints(endpoints =>
         {
+            if (env.IsDevelopment())
+                endpoints.MapOpenApi();
+
             endpoints.MapControllers();
         });
     }

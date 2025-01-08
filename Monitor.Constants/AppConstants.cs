@@ -2,5 +2,6 @@
 
 public class AppConstants
 {
-    public const string ConnectionStringName = "BorneoConnection";
+    public const string DatabaseConnectionString = "BorneoConnection";
+    public const string RedisConnectionString = "RedisConnection";
 }
