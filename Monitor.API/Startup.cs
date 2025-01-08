@@ -1,30 +1,33 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Monitor.Constants;
+﻿using Monitor.Constants;
+using Monitor.Core;
+using Monitor.Core.Factories;
+using Monitor.Core.Interfaces;
 using Monitor.Data;
 
 namespace Monitor.API;
 
-public class Startup
+public class Startup(IConfiguration configuration)
 {
-    public IConfiguration Configuration;
-
-    public Startup(IConfiguration configuration)
-    {
-        Configuration = configuration;
-    }
+    public IConfiguration Configuration = configuration;
 
     public void ConfigureServices(IServiceCollection services)
     {
-        services.AddDbContext<BorneoContext>(options =>
-            options.UseSqlServer(Configuration.GetConnectionString(AppConstants.DatabaseConnectionString)));
+        services.AddScoped<HandlerContext>();
+
+        services.AddScoped<IUnitOfWorkFactory>(_ =>
+            new UnitOfWorkFactory(new UnitOfWorkFactoryOptionsBuilder()
+                .AddDbContext<BorneoContext>()
+                .Build()));
 
         services.AddStackExchangeRedisCache(opt =>
         {
-            opt.Configuration = Configuration.GetConnectionString(AppConstants.RedisConnectionString);
-            opt.InstanceName = "Monitor";
+            var redisSettings = Configuration.GetSection("Redis");
+
+            opt.Configuration = redisSettings[AppConstants.RedisConnectionString];
+            opt.InstanceName = redisSettings[AppConstants.RedisInstanceName];
         });
 
-        //services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<exmapleOfRequest>());
+        //services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<exampleOfRequest>());
 
         services.AddControllers();
         services.AddOpenApi();

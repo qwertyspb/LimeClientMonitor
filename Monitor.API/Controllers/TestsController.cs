@@ -1,39 +1,25 @@
-﻿using System.Text;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Distributed;
-using Monitor.Data;
+using System.Text;
 
 namespace Monitor.API.Controllers;
 
 [Route("[controller]")]
-[ApiController]
-public class TestsController : ControllerBase
+public class TestsController(IDistributedCache cache, IConfiguration config) : MonitorBaseController(config)
 {
-    private readonly BorneoContext _context;
-    private readonly IDistributedCache _cache;
-
     private const string CacheTestKey = "Test_Key";
-
-    public TestsController(BorneoContext context, IDistributedCache cache)
-    {
-        _context = context;
-        _cache = cache;
-    }
 
     [HttpGet]
     [Route("[action]")]
-    public async Task<IActionResult> GetFirstProduct()
-    {
-        return Ok(await _context.Products.FirstOrDefaultAsync());
-    }
+    public Task<IActionResult> GetFirstProduct()
+        => Task.FromResult<IActionResult>(Ok("no context available."));
 
     [HttpPost]
     [Route("[action]")]
     public async Task<IActionResult> AddToCache(string value, CancellationToken token)
     {
         var data = Encoding.UTF8.GetBytes(value);
-        await _cache.SetAsync(CacheTestKey, data, token);
+        await cache.SetAsync(CacheTestKey, data, token);
 
         return Ok();
     }
@@ -42,7 +28,7 @@ public class TestsController : ControllerBase
     [Route("[action]")]
     public async Task<IActionResult> GetFromCache(CancellationToken token)
     {
-        var cached = await _cache.GetAsync(CacheTestKey, token);
+        var cached = await cache.GetAsync(CacheTestKey, token);
 
         if (cached is null || cached.Length is 0)
             return NotFound();
@@ -54,12 +40,12 @@ public class TestsController : ControllerBase
     [Route("[action]")]
     public async Task<IActionResult> RemoveFromCache(CancellationToken token)
     {
-        var cached = await _cache.GetAsync(CacheTestKey, token);
+        var cached = await cache.GetAsync(CacheTestKey, token);
 
         if (cached is null || cached.Length is 0)
             return Accepted();
 
-        await _cache.RemoveAsync(CacheTestKey, token);
+        await cache.RemoveAsync(CacheTestKey, token);
         return Ok();
     }
 }
