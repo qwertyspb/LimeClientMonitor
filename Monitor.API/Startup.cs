@@ -3,6 +3,7 @@ using Monitor.Core;
 using Monitor.Core.Factories;
 using Monitor.Core.Interfaces;
 using Monitor.Data;
+using Monitor.Domain;
 
 namespace Monitor.API;
 
@@ -27,7 +28,7 @@ public class Startup(IConfiguration configuration)
             opt.InstanceName = redisSettings[AppConstants.RedisInstanceName];
         });
 
-        //services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<exampleOfRequest>());
+        services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<TestRequest>());
 
         services.AddControllers();
         services.AddOpenApi();

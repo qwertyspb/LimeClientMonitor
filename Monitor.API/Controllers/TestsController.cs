@@ -1,18 +1,32 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Distributed;
 using System.Text;
+using MediatR;
+using Monitor.Domain;
+using Swashbuckle.AspNetCore.Annotations;
 
 namespace Monitor.API.Controllers;
 
 [Route("[controller]")]
-public class TestsController(IDistributedCache cache, IConfiguration config) : MonitorBaseController(config)
+public class TestsController(IDistributedCache cache, IMediator mediator, IConfiguration config)
+    : MonitorBaseController(config)
 {
     private const string CacheTestKey = "Test_Key";
 
     [HttpGet]
     [Route("[action]")]
-    public Task<IActionResult> GetFirstProduct()
-        => Task.FromResult<IActionResult>(Ok("no context available."));
+    [SwaggerResponse(200, Type = typeof(TestResponse))]
+    public async Task<IActionResult> GetFirstProduct(int productId)
+    {
+        var request = new TestRequest(ConnectionString)
+        {
+            Id = productId
+        };
+
+        var response = await mediator.Send(request);
+
+        return Ok(response.Value);
+    }
 
     [HttpPost]
     [Route("[action]")]
