@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Primitives;
 using Monitor.Constants;
+using Monitor.Constants.Enums;
 
 namespace Monitor.API.Controllers;
 
@@ -21,10 +22,11 @@ public abstract class MonitorBaseController(IConfiguration config) : ControllerB
             ? string.Empty
             : values[0];
 
-        if (string.IsNullOrEmpty(value) || !Enum.TryParse<DatabaseConnectionKeyType>(value, out var connectionType))
-            connectionType = DatabaseConnectionKeyType.LimeBorneo;
+        if (string.IsNullOrEmpty(value) || !Enum.TryParse<DatabaseConnectionType>(value, out var connectionType))
+            _connectionString = string.Empty;
+        else
+            _connectionString = config.GetConnectionString(connectionType.ToString("G"));
 
-        _connectionString = config.GetConnectionString(connectionType.ToString("G"));
         return _connectionString;
     }
 }
