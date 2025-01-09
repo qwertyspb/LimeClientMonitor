@@ -22,10 +22,8 @@ public class Startup(IConfiguration configuration)
 
         services.AddStackExchangeRedisCache(opt =>
         {
-            var redisSettings = Configuration.GetSection("Redis");
-
-            opt.Configuration = redisSettings[AppConstants.RedisConnectionString];
-            opt.InstanceName = redisSettings[AppConstants.RedisInstanceName];
+            opt.Configuration = Configuration.GetConnectionString(AppConstants.RedisConnectionString);
+            opt.InstanceName = "Monitor.API_";
         });
 
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<TestRequest>());

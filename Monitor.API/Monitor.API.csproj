@@ -3,6 +3,7 @@
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>ee758e94-d981-47fc-b2e0-4c103dfaa0a6</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
