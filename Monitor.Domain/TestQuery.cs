@@ -14,7 +14,7 @@ public class TestQuery(HandlerContext context) : QueryHandler<TestRequest, Resul
             .SingleOrDefaultAsync(token);
 
         if (product is null)
-            return null;
+            return Result.Success<TestResponse>(null);
 
         return new TestResponse
         {

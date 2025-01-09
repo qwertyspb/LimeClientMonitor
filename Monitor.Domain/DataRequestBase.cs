@@ -1,4 +1,5 @@
-﻿using Monitor.Data;
+﻿using Monitor.Core;
+using Monitor.Data;
 
 namespace Monitor.Domain;
 
