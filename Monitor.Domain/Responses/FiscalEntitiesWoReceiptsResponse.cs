@@ -2,5 +2,5 @@
 
 public class FiscalEntitiesWoReceiptsResponse
 {
-    public int Id { get; set; }
+    public List<int> PaymentIds { get; set; }
 }

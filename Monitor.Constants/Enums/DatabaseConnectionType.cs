@@ -1,4 +1,4 @@
-﻿namespace Monitor.Constants.Enums;
+﻿namespace Monitor.Common.Enums;
 
 public enum DatabaseConnectionType
 {

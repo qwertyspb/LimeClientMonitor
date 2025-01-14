@@ -1,5 +1,5 @@
 ﻿using Monitor.API.Middlewares;
-using Monitor.Constants;
+using Monitor.Common;
 using Monitor.Core;
 using Monitor.Core.Factories;
 using Monitor.Core.Interfaces;

@@ -16,7 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Monitor.Constants\Monitor.Constants.csproj" />
+    <ProjectReference Include="..\Monitor.Constants\Monitor.Common.csproj" />
     <ProjectReference Include="..\Monitor.Core\Monitor.Core.csproj" />
     <ProjectReference Include="..\Monitor.Data\Monitor.Data.csproj" />
     <ProjectReference Include="..\Monitor.Domain\Monitor.Domain.csproj" />

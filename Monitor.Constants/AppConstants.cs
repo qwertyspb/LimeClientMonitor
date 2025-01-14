@@ -1,4 +1,4 @@
-﻿namespace Monitor.Constants;
+﻿namespace Monitor.Common;
 
 public class AppConstants
 {

@@ -1,4 +1,6 @@
-﻿namespace Monitor.Data.Rcp;
+﻿using Monitor.Common.Enums;
+
+namespace Monitor.Data.Rcp;
 
 public class Receipt
 {

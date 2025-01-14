@@ -14,4 +14,8 @@
     </PackageReference>
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Monitor.Constants\Monitor.Common.csproj" />
+  </ItemGroup>
+
 </Project>

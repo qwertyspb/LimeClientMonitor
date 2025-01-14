@@ -9,7 +9,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Monitor.Data", "Monitor.Dat
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Monitor.Core", "Monitor.Core\Monitor.Core.csproj", "{6565C64D-B000-4040-AAE5-6A6CFE84464F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Monitor.Constants", "Monitor.Constants\Monitor.Constants.csproj", "{73D3E29E-8654-442F-A795-0D7BC42373B7}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Monitor.Common", "Monitor.Constants\Monitor.Common.csproj", "{73D3E29E-8654-442F-A795-0D7BC42373B7}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Monitor.Domain", "Monitor.Domain\Monitor.Domain.csproj", "{81E34C6A-B8B1-4AA0-9C76-6BCD00D93A97}"
 EndProject
