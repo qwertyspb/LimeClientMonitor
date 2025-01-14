@@ -1,4 +1,5 @@
-﻿using Monitor.Constants;
+﻿using Monitor.API.Middlewares;
+using Monitor.Constants;
 using Monitor.Core;
 using Monitor.Core.Factories;
 using Monitor.Core.Interfaces;
@@ -56,6 +57,9 @@ public class Startup(IConfiguration configuration)
                 x.SwaggerEndpoint("/swagger/v1/swagger.json", "Monitor API v1");
                 x.RoutePrefix = string.Empty;
             });
+
+            // автодобавление заголовка подключения, чтобы упростить отладку из swagger
+            app.UseMiddleware<ConnectionHeaderCheckMiddleware>();
         }
 
         app.UseRouting();
