@@ -2,8 +2,9 @@
 using Microsoft.Extensions.Caching.Distributed;
 using System.Text;
 using MediatR;
-using Monitor.Domain;
+using Monitor.Domain.Requests;
 using Swashbuckle.AspNetCore.Annotations;
+using Monitor.Domain.Responses;
 
 namespace Monitor.API.Controllers;
 

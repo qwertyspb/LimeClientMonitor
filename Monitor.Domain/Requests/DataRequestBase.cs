@@ -1,7 +1,7 @@
 ﻿using Monitor.Core;
 using Monitor.Data;
 
-namespace Monitor.Domain;
+namespace Monitor.Domain.Requests;
 
 public class DataRequestBase<TResponse>(string project) : RequestBase<TResponse>(project)
 {

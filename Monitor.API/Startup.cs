@@ -3,7 +3,7 @@ using Monitor.Core;
 using Monitor.Core.Factories;
 using Monitor.Core.Interfaces;
 using Monitor.Data;
-using Monitor.Domain;
+using Monitor.Domain.Requests;
 
 namespace Monitor.API;
 
