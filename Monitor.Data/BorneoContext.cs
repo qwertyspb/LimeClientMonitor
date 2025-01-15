@@ -248,5 +248,39 @@ public class BorneoContext : DbContext
             .HasMin(0L)
             .HasMax(999999999L);
         modelBuilder.HasSequence<int>("OperationRegisterLine", "Acc");
+
+        modelBuilder.Entity<InsurancePolicy>(entity =>
+        {
+            entity.ToTable("InsurancePolicy", "Ofr");
+
+            entity.Property(e => e.Id).ValueGeneratedNever();
+            entity.Property(e => e.AgentCode).HasMaxLength(50);
+            entity.Property(e => e.Amount).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.CostCoefficient).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.InsuranceSum).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.OrganizationCode).HasMaxLength(50);
+            entity.Property(e => e.Premium).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.TermCostCoefficient).HasColumnType("decimal(18, 2)");
+        });
+        modelBuilder.HasSequence("AdditionalContractNumberCounter", "Doc").StartsAt(8000000L);
+        modelBuilder.HasSequence("ClkSrvNumberCounter", "Doc")
+            .HasMin(0L)
+            .HasMax(9999999L);
+        modelBuilder.HasSequence("ContractNumberCounter", "Doc").StartsAt(8000000L);
+        modelBuilder.HasSequence<int>("DocumentRegisterLine", "Acc").StartsAt(100000L);
+        modelBuilder.HasSequence("InquiryNumberCounter", "Doc");
+        modelBuilder.HasSequence("InsuranceNumberCounter", "Doc");
+        modelBuilder.HasSequence("InsurancePECONumberCounter", "Doc");
+        modelBuilder.HasSequence("InsuranceRGSNumberCounter", "Doc").StartsAt(0L);
+        modelBuilder.HasSequence("LegalAdvaKongaNumberCounter", "Doc")
+            .HasMin(0L)
+            .HasMax(9999999L);
+        modelBuilder.HasSequence("LegalD2NumberCounter", "Doc")
+            .HasMin(0L)
+            .HasMax(99999L);
+        modelBuilder.HasSequence("LegalNumberCounter", "Doc")
+            .HasMin(0L)
+            .HasMax(999999999L);
+        modelBuilder.HasSequence<int>("OperationRegisterLine", "Acc");
     }
 }

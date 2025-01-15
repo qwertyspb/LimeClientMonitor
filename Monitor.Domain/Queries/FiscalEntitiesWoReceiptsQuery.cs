@@ -18,24 +18,50 @@ public class FiscalEntitiesWoReceiptsQuery(HandlerContext context)
     {
         var receipts = Query<Receipt>();
         var payments = Query<Payment>();
+        var insurances = Query<InsurancePolicy>();
         var products = Query<AdditionalProduct>();
 
-        var excludedStatuses = new[] { ReceiptStatus.Created, ReceiptStatus.Success };
+        var standardStatuses = new[]
+        {
+            ReceiptStatus.Created,
+            ReceiptStatus.Processed, 
+            ReceiptStatus.Success
+        };
 
-        var query =
-            from p in payments
-            join r in receipts.Where(x => x.FiscalEntityType == (int)FiscalEntityType.Payment)
-                on p.Id equals r.FiscalEntityId into receiptsGroup
+        var paymentsWithReceiptsIds = receipts
+            .Where(r =>
+                r.FiscalEntityType == (int)FiscalEntityType.Payment &&
+                standardStatuses.Contains((ReceiptStatus)r.Status))
+            .Select(r => r.FiscalEntityId)
+            .Distinct();
 
-            // нет чеков или чеки в неисключенных статусах
-            where !receiptsGroup.Any() || receiptsGroup.All(r => !excludedStatuses.Contains((ReceiptStatus)r.Status))
-            select p.Id;
+        var noReceiptPaymentIds = await payments
+            .Where(x => x.PaymentStatus == (int)PaymentStatus.Success)
+            .Select(x => x.Id)
+            .Except(paymentsWithReceiptsIds)
+            .ToListAsync(token);
 
-        var paymentIds = await query.ToListAsync(token);
+        var productsWithReceiptsIds = receipts
+            .Where(r =>
+                r.FiscalEntityType == (int)FiscalEntityType.Product &&
+                standardStatuses.Contains((ReceiptStatus)r.Status))
+            .Select(r => r.FiscalEntityId)
+            .Distinct();
+
+        var noReceiptProductIds = await
+            (from p in products
+                join i in insurances on p.Id equals i.Id
+                where i.Status == (int)InsurancePolicyStatusType.Given &&
+                      i.DirectSale &&
+                      p.PaymentSource == (int)AdditionalProductPaymentSource.BorrowedFund
+                select i.Id)
+            .Except(productsWithReceiptsIds)
+            .ToListAsync(token);
 
         return new FiscalEntitiesWoReceiptsResponse
         {
-            PaymentIds = paymentIds
+            PaymentIds = noReceiptPaymentIds,
+            ProductIds = noReceiptProductIds
         };
     }
 
