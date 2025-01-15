@@ -26,7 +26,7 @@ public class TestsController(IDistributedCache cache, IMediator mediator, IConfi
 
         var response = await mediator.Send(request);
 
-        return Ok(response.Value);
+        return Ok(response);
     }
 
     [HttpPost]

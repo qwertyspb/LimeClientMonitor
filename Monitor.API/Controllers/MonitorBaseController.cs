@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Primitives;
 using Monitor.Common.Constants;
 using Monitor.Common.Enums;
+using Monitor.Core;
 
 namespace Monitor.API.Controllers;
 
@@ -29,4 +30,7 @@ public abstract class MonitorBaseController(IConfiguration config) : ControllerB
 
         return _connectionString;
     }
+
+    protected IActionResult Result<T>(Result<T> result)
+        => result.IsSuccess ? Ok(result.Value) : BadRequest(result.Error);
 }

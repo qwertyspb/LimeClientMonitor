@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿using FluentValidation;
+using MediatR;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Logging;
 using Monitor.Core.Interfaces;
@@ -24,8 +25,15 @@ public abstract class QueryHandler<TRequest, TResponse> : IRequestHandler<TReque
 
     protected abstract TResponse ErrorHandler(Exception e);
 
-    protected virtual Result<TValue> Failure<TValue>(Exception e) =>
-        Result.Failure<TValue>(new Error("Error.Sql", e.Message));
+    protected virtual Result<TValue> Failure<TValue>(Exception e)
+    {
+        var code = e switch
+        {
+            ValidationException => "Error.Validation",
+            _ => "Error.Sql"
+        };
+        return Result.Failure<TValue>(new Error(code, e.Message));
+    }
 
     public async Task<TResponse> Handle(TRequest request, CancellationToken token)
     {
@@ -35,8 +43,24 @@ public abstract class QueryHandler<TRequest, TResponse> : IRequestHandler<TReque
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(token);
             try
             {
+                var allAssemblies = AppDomain.CurrentDomain.GetAssemblies();
+                var validatorType = allAssemblies
+                    .SelectMany(a => a.GetTypes())
+                    .FirstOrDefault(t => t.IsSubclassOf(typeof(AbstractValidator<TRequest>)) && !t.IsAbstract);
+
+                if (validatorType != null)
+                {
+                    var validator = (IValidator<TRequest>)Activator.CreateInstance(validatorType);
+                    request.Validate<TRequest, TResponse>(validator);
+                }
+
                 return await Invoke(request, cts.Token);
             }
+            //catch (ValidationException ve)
+            //{
+            //    Logger.LogError(ve.Message);
+            //    return ErrorHandler(ve);
+            //}
             catch (Exception e)
             {
                 return ErrorHandler(e);
