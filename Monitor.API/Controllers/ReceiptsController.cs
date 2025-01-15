@@ -9,11 +9,11 @@ public class ReceiptsController(IMediator mediator, IConfiguration config) : Mon
 {
     [HttpGet]
     [Route("[action]")]
-    public async Task<IActionResult> GetFiscalEntitiesWoReceipts(CancellationToken token)
+    public async Task<IActionResult> GetFiscalEntitiesWoPrimaryReceipts(CancellationToken token)
     {
-        var request = new FiscalEntitiesWoReceiptsRequest(ConnectionString);
+        var request = new FiscalEntitiesWoPrimaryReceiptsRequest(ConnectionString);
         var result = await mediator.Send(request, token);
 
-        return Ok(result);
+        return Ok(result.Value);
     }
 }

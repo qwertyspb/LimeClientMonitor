@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Primitives;
-using Monitor.Common;
+using Monitor.Common.Constants;
 using Monitor.Common.Enums;
 
 namespace Monitor.API.Controllers;
