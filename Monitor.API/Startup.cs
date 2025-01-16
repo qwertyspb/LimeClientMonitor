@@ -1,10 +1,12 @@
-﻿using Monitor.API.Middlewares;
+﻿using FluentValidation;
+using Monitor.API.Middlewares;
 using Monitor.Common.Constants;
 using Monitor.Core;
 using Monitor.Core.Factories;
 using Monitor.Core.Interfaces;
 using Monitor.Data;
 using Monitor.Domain.Requests;
+using Monitor.Domain.Validators;
 
 namespace Monitor.API;
 
@@ -27,7 +29,13 @@ public class Startup(IConfiguration configuration)
             opt.InstanceName = "Monitor.API_";
         });
 
-        services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<TestRequest>());
+        services.AddValidatorsFromAssemblyContaining<FiscalEntitiesWoPrimaryReceiptsRequestValidator>();
+
+        services.AddMediatR(cfg =>
+        {
+            cfg.RegisterServicesFromAssemblyContaining<TestRequest>();
+            cfg.AddOpenBehavior(typeof(ValidationPipelineBehavior<,>));
+        });
 
         services.AddControllers();
         services.AddOpenApi();
