@@ -30,10 +30,13 @@ public class FiscalEntitiesWoPrimaryReceiptsQuery(HandlerContext context)
 
         var receipts = Query<Receipt>()
             .Where(x => standardStatuses.Contains((ReceiptStatus)x.Status)
-                        && (ReceiptHelper.PrimaryReceipts.Contains((ReceiptType)x.Status)
-                            || ReceiptHelper.PrimaryCorrectionReceipts.Contains((ReceiptType)x.Status)));
+                        && (ReceiptHelper.PrimaryReceipts.Contains((ReceiptType)x.ReceiptType)
+                            || ReceiptHelper.PrimaryCorrectionReceipts.Contains((ReceiptType)x.ReceiptType)));
 
         var payments = Query<Payment>();
+        var paymentWays = Query<PaymentWay>();
+        var routes = Query<Route>();
+
         var insurances = Query<InsurancePolicy>();
         var products = Query<AdditionalProduct>();
 
@@ -43,9 +46,19 @@ public class FiscalEntitiesWoPrimaryReceiptsQuery(HandlerContext context)
             .Select(r => r.FiscalEntityId)
             .Distinct();
 
-        var noReceiptPaymentIds = await payments
-            .Where(x => x.PaymentStatus == (int)PaymentStatus.Success)
-            .Select(x => x.Id)
+        var noReceiptPaymentIds = await
+            // платежи, у которых должны быть первичные чеки
+            (from p in payments
+                join pw in paymentWays on p.PaymentWayId equals pw.Id
+                join r in routes on pw.RouteId equals r.Id
+
+                where p.PaymentStatus == (int)PaymentStatus.Success
+                      && !string.IsNullOrEmpty(p.ContractNumber) // не учитываем привязки карт
+                      && r.Direction == (int)PaymentDirection.From // только входящие платежи
+                      && p.CreatedOn >= request.StartDate
+                      && p.CreatedOn <= request.EndDate
+                select p.Id)
+            // исключаем платежи, по которым чеки есть
             .Except(paymentsWithReceiptsIds)
             .ToListAsync(token);
 
@@ -63,7 +76,9 @@ public class FiscalEntitiesWoPrimaryReceiptsQuery(HandlerContext context)
                 where i.Status == (int)InsurancePolicyStatusType.Given
                       && i.DirectSale
                       && p.PaymentSource == (int)AdditionalProductPaymentSource.BorrowedFund
-                select i.Id)
+                      && p.CreatedOn >= request.StartDate
+                      && p.CreatedOn <= request.EndDate
+             select i.Id)
             .Except(productsWithReceiptsIds)
             .ToListAsync(token);
 
