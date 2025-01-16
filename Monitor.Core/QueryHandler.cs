@@ -43,29 +43,26 @@ public abstract class QueryHandler<TRequest, TResponse> : IRequestHandler<TReque
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(token);
             try
             {
-                var allAssemblies = AppDomain.CurrentDomain.GetAssemblies();
-                var validatorType = allAssemblies
-                    .SelectMany(a => a.GetTypes())
-                    .FirstOrDefault(t => t.IsSubclassOf(typeof(AbstractValidator<TRequest>)) && !t.IsAbstract);
-
-                if (validatorType != null)
-                {
-                    var validator = (IValidator<TRequest>)Activator.CreateInstance(validatorType);
-                    request.Validate<TRequest, TResponse>(validator);
-                }
-
+                CreateValidator()?.Validate<TRequest, TResponse>(request);
                 return await Invoke(request, cts.Token);
             }
-            //catch (ValidationException ve)
-            //{
-            //    Logger.LogError(ve.Message);
-            //    return ErrorHandler(ve);
-            //}
             catch (Exception e)
             {
                 return ErrorHandler(e);
             }
         }
+    }
+
+    private static IValidator<TRequest> CreateValidator()
+    {
+        var allAssemblies = AppDomain.CurrentDomain.GetAssemblies();
+        var validatorType = allAssemblies
+            .SelectMany(a => a.GetTypes())
+            .FirstOrDefault(t => t.IsSubclassOf(typeof(AbstractValidator<TRequest>)) && !t.IsAbstract);
+
+        return validatorType is null
+            ? null
+            : (IValidator<TRequest>)Activator.CreateInstance(validatorType);
     }
 
     protected IQueryable<T> Query<T>() where T : class

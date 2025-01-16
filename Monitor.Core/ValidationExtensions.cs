@@ -4,7 +4,7 @@ namespace Monitor.Core;
 
 public static class ValidationExtensions
 {
-    public static void Validate<TRequest, TResponse>(this TRequest request, IValidator<TRequest> validator) 
+    public static void Validate<TRequest, TResponse>(this IValidator<TRequest> validator, TRequest request) 
         where TRequest : RequestBase<TResponse>
         where TResponse : Result
     {
