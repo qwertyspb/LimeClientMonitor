@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Primitives;
 using Monitor.Common.Constants;
 using Monitor.Common.Enums;
@@ -30,7 +31,4 @@ public abstract class MonitorBaseController(IConfiguration config) : ControllerB
 
         return _connectionString;
     }
-
-    protected IActionResult Result<T>(Result<T> result)
-        => result.IsSuccess ? Ok(result.Value) : BadRequest(result.Error);
 }

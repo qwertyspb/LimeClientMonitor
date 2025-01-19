@@ -83,7 +83,7 @@ public class FiscalEntitiesWoPrimaryReceiptsQuery(HandlerContext context)
                 .Select(x => new FiscalEntityWoReceiptDto
                 {
                     Id = x.FiscalEntityId,
-                    Reason = x.ErrorSnapshot != null ? GetError(x.ErrorSnapshot) : x.Reason
+                    Reason = !string.IsNullOrEmpty(x.ErrorSnapshot) ? GetError(x.ErrorSnapshot) : x.Reason
                 }).ToList();
 
             switch (type)

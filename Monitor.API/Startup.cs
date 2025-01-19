@@ -1,4 +1,5 @@
 ﻿using FluentValidation;
+using Monitor.API.Mappers;
 using Monitor.API.Middlewares;
 using Monitor.Common.Constants;
 using Monitor.Core;
@@ -48,6 +49,8 @@ public class Startup(IConfiguration configuration)
                 Version = "v1"
             });
         });
+
+        services.AddAutoMapper(x => x.AddProfile<MappingProfile>());
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
