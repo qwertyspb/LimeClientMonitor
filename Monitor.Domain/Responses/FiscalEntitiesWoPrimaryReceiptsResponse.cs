@@ -1,7 +1,9 @@
-﻿namespace Monitor.Domain.Responses;
+﻿using Monitor.Domain.Requests.Dto;
+
+namespace Monitor.Domain.Responses;
 
 public class FiscalEntitiesWoPrimaryReceiptsResponse
 {
-    public List<int> PaymentIds { get; set; }
-    public List<int> ProductIds { get; set; }
+    public List<FiscalEntityWoReceiptDto> Payments { get; set; }
+    public List<FiscalEntityWoReceiptDto> Products { get; set; }
 }

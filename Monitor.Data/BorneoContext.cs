@@ -35,9 +35,7 @@ public class BorneoContext : DbContext
 
     public virtual DbSet<Route> Routes { get; set; }
 
-    //    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-    //#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-    //        => optionsBuilder.UseSqlServer("Server=localhost,1433;Database=LimeClientMonitorDb;User Id=sa;Password=YourStrong@Passw0rd;Encrypt=False;");
+    public virtual DbSet<FiscalEventLog> FiscalEventLogs { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -188,26 +186,6 @@ public class BorneoContext : DbContext
                 .IsRowVersion()
                 .IsConcurrencyToken();
         });
-        modelBuilder.HasSequence("AdditionalContractNumberCounter", "Doc").StartsAt(8000000L);
-        modelBuilder.HasSequence("ClkSrvNumberCounter", "Doc")
-            .HasMin(0L)
-            .HasMax(9999999L);
-        modelBuilder.HasSequence("ContractNumberCounter", "Doc").StartsAt(8000000L);
-        modelBuilder.HasSequence<int>("DocumentRegisterLine", "Acc").StartsAt(100000L);
-        modelBuilder.HasSequence("InquiryNumberCounter", "Doc");
-        modelBuilder.HasSequence("InsuranceNumberCounter", "Doc");
-        modelBuilder.HasSequence("InsurancePECONumberCounter", "Doc");
-        modelBuilder.HasSequence("InsuranceRGSNumberCounter", "Doc").StartsAt(0L);
-        modelBuilder.HasSequence("LegalAdvaKongaNumberCounter", "Doc")
-            .HasMin(0L)
-            .HasMax(9999999L);
-        modelBuilder.HasSequence("LegalD2NumberCounter", "Doc")
-            .HasMin(0L)
-            .HasMax(99999L);
-        modelBuilder.HasSequence("LegalNumberCounter", "Doc")
-            .HasMin(0L)
-            .HasMax(999999999L);
-        modelBuilder.HasSequence<int>("OperationRegisterLine", "Acc");
 
         modelBuilder.Entity<Payment>(entity =>
         {
@@ -232,26 +210,6 @@ public class BorneoContext : DbContext
                 .IsRowVersion()
                 .IsConcurrencyToken();
         });
-        modelBuilder.HasSequence("AdditionalContractNumberCounter", "Doc").StartsAt(8000000L);
-        modelBuilder.HasSequence("ClkSrvNumberCounter", "Doc")
-            .HasMin(0L)
-            .HasMax(9999999L);
-        modelBuilder.HasSequence("ContractNumberCounter", "Doc").StartsAt(8000000L);
-        modelBuilder.HasSequence<int>("DocumentRegisterLine", "Acc").StartsAt(100000L);
-        modelBuilder.HasSequence("InquiryNumberCounter", "Doc");
-        modelBuilder.HasSequence("InsuranceNumberCounter", "Doc");
-        modelBuilder.HasSequence("InsurancePECONumberCounter", "Doc");
-        modelBuilder.HasSequence("InsuranceRGSNumberCounter", "Doc").StartsAt(0L);
-        modelBuilder.HasSequence("LegalAdvaKongaNumberCounter", "Doc")
-            .HasMin(0L)
-            .HasMax(9999999L);
-        modelBuilder.HasSequence("LegalD2NumberCounter", "Doc")
-            .HasMin(0L)
-            .HasMax(99999L);
-        modelBuilder.HasSequence("LegalNumberCounter", "Doc")
-            .HasMin(0L)
-            .HasMax(999999999L);
-        modelBuilder.HasSequence<int>("OperationRegisterLine", "Acc");
 
         modelBuilder.Entity<InsurancePolicy>(entity =>
         {
@@ -266,26 +224,6 @@ public class BorneoContext : DbContext
             entity.Property(e => e.Premium).HasColumnType("decimal(18, 2)");
             entity.Property(e => e.TermCostCoefficient).HasColumnType("decimal(18, 2)");
         });
-        modelBuilder.HasSequence("AdditionalContractNumberCounter", "Doc").StartsAt(8000000L);
-        modelBuilder.HasSequence("ClkSrvNumberCounter", "Doc")
-            .HasMin(0L)
-            .HasMax(9999999L);
-        modelBuilder.HasSequence("ContractNumberCounter", "Doc").StartsAt(8000000L);
-        modelBuilder.HasSequence<int>("DocumentRegisterLine", "Acc").StartsAt(100000L);
-        modelBuilder.HasSequence("InquiryNumberCounter", "Doc");
-        modelBuilder.HasSequence("InsuranceNumberCounter", "Doc");
-        modelBuilder.HasSequence("InsurancePECONumberCounter", "Doc");
-        modelBuilder.HasSequence("InsuranceRGSNumberCounter", "Doc").StartsAt(0L);
-        modelBuilder.HasSequence("LegalAdvaKongaNumberCounter", "Doc")
-            .HasMin(0L)
-            .HasMax(9999999L);
-        modelBuilder.HasSequence("LegalD2NumberCounter", "Doc")
-            .HasMin(0L)
-            .HasMax(99999L);
-        modelBuilder.HasSequence("LegalNumberCounter", "Doc")
-            .HasMin(0L)
-            .HasMax(999999999L);
-        modelBuilder.HasSequence<int>("OperationRegisterLine", "Acc");
 
         modelBuilder.Entity<PaymentWay>(entity =>
         {
@@ -314,6 +252,22 @@ public class BorneoContext : DbContext
                 .IsRowVersion()
                 .IsConcurrencyToken();
         });
+
+        modelBuilder.Entity<FiscalEventLog>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK_Rcp.PaymentEventLog");
+
+            entity.ToTable("FiscalEventLog", "Rcp");
+
+            entity.HasIndex(e => new { e.FiscalEntityId, e.FiscalEntityType }, "IX_PaymentId");
+
+            entity.Property(e => e.EventType).HasDefaultValue(1);
+            entity.Property(e => e.FiscalEntityType).HasDefaultValue(1);
+            entity.Property(e => e.Timestamp)
+                .IsRowVersion()
+                .IsConcurrencyToken();
+        });
+
         modelBuilder.HasSequence("AdditionalContractNumberCounter", "Doc").StartsAt(8000000L);
         modelBuilder.HasSequence("ClkSrvNumberCounter", "Doc")
             .HasMin(0L)
