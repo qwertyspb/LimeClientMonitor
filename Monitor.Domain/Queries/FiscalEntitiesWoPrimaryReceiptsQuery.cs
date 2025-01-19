@@ -140,8 +140,17 @@ public class FiscalEntitiesWoPrimaryReceiptsQuery(HandlerContext context)
 
     private static string GetError(string errorSnapshot)
     {
-        var error = JsonConvert.DeserializeObject<ReceiptErrorResponse>(errorSnapshot);
-        return error is null ? string.Empty : error.Error.Text;
+        if (string.IsNullOrEmpty(errorSnapshot))
+            throw new ArgumentNullException(nameof(errorSnapshot));
+
+        ReceiptErrorResponse error = null;
+        try
+        {
+            error = JsonConvert.DeserializeObject<ReceiptErrorResponse>(errorSnapshot);
+        }
+        catch { /*ignored*/ }
+
+        return error?.Error?.Text ?? "Не удалось десериализовать ответ от провайдера";
     }
 
     protected override Result<FiscalEntitiesWoPrimaryReceiptsResponse> ErrorHandler(Exception e)
