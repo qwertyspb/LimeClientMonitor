@@ -7,8 +7,8 @@ using Monitor.Data.Rcp;
 using Monitor.Domain.Helpers;
 using Monitor.Domain.Models.ReceiptError;
 using Monitor.Domain.Requests;
-using Monitor.Domain.Requests.Dto;
 using Monitor.Domain.Responses;
+using Monitor.Domain.Responses.Dto;
 using Newtonsoft.Json;
 
 namespace Monitor.Domain.Queries;

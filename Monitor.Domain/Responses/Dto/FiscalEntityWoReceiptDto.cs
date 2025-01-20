@@ -1,4 +1,4 @@
-﻿namespace Monitor.Domain.Requests.Dto;
+﻿namespace Monitor.Domain.Responses.Dto;
 
 public class FiscalEntityWoReceiptDto
 {

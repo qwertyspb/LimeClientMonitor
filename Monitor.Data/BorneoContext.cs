@@ -37,6 +37,8 @@ public class BorneoContext : DbContext
 
     public virtual DbSet<FiscalEventLog> FiscalEventLogs { get; set; }
 
+    public virtual DbSet<OperationLog> OperationLogs { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.UseCollation("Cyrillic_General_100_CI_AS");
@@ -263,6 +265,23 @@ public class BorneoContext : DbContext
 
             entity.Property(e => e.EventType).HasDefaultValue(1);
             entity.Property(e => e.FiscalEntityType).HasDefaultValue(1);
+            entity.Property(e => e.Timestamp)
+                .IsRowVersion()
+                .IsConcurrencyToken();
+        });
+
+        modelBuilder.Entity<OperationLog>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK_Prd.OperationLog");
+
+            entity.ToTable("OperationLog", "Prd");
+
+            entity.HasIndex(e => e.OperationDate, "IX_OperationDate");
+
+            entity.HasIndex(e => new { e.ProductId, e.OperationDate, e.Number, e.Suspended }, "UQ_prd_OperationLog_ProductId_OperationDate_Number_Suspended")
+                .IsUnique()
+                .HasFillFactor(75);
+
             entity.Property(e => e.Timestamp)
                 .IsRowVersion()
                 .IsConcurrencyToken();

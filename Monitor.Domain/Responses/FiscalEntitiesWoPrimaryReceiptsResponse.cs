@@ -1,4 +1,4 @@
-﻿using Monitor.Domain.Requests.Dto;
+﻿using Monitor.Domain.Responses.Dto;
 
 namespace Monitor.Domain.Responses;
 
