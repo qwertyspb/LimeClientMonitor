@@ -61,7 +61,7 @@ public class FiscalEntitiesWoPrimaryReceiptsQuery(HandlerContext context)
                 .Distinct()
                 .ToArrayAsync(token);
 
-            // данные о попытке формирования чеков для сущностей для которых отсутствуют первичные чеки
+            // данные о попытке формирования чеков для сущностей, для которых отсутствуют первичные чеки
             var noReceiptEntities = await
                 (from log in receiptLogs
                     join receipt in receipts on log.ExternalUid equals receipt.ExternalUid into rcps
@@ -114,7 +114,7 @@ public class FiscalEntitiesWoPrimaryReceiptsQuery(HandlerContext context)
                join pw in paymentWays on p.PaymentWayId equals pw.Id
                join r in routes on pw.RouteId equals r.Id
 
-               where p.PaymentStatus == (int)PaymentStatus.Success
+               where (p.PaymentStatus == (int)PaymentStatus.Success || p.PaymentStatus == (int)PaymentStatus.Accounted)
                      && r.Direction == (int)PaymentDirection.From // только входящие платежи
                      && !string.IsNullOrEmpty(p.ContractNumber) // не учитываем привязки карт
                      && p.CreatedOn >= request.StartDate
