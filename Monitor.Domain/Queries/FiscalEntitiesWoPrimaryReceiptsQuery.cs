@@ -32,8 +32,7 @@ public class FiscalEntitiesWoPrimaryReceiptsQuery(HandlerContext context)
         };
 
         var receiptLogs = Query<FiscalEventLog>();
-        var receipts = Query<Receipt>()
-            .Where(x => x.CreatedOn >= request.StartDate);
+        var receipts = Query<Receipt>();
 
         var result = new FiscalEntitiesWoPrimaryReceiptsResponse();
 
@@ -43,8 +42,8 @@ public class FiscalEntitiesWoPrimaryReceiptsQuery(HandlerContext context)
             var validReceiptEntityIds = receipts
                 .Where(x => x.FiscalEntityType == (int)type
                             && standardStatuses.Contains((ReceiptStatus)x.Status)
-                            && (ReceiptHelper.PrimaryReceipts.Contains((ReceiptType)x.ReceiptType)
-                                || ReceiptHelper.PrimaryCorrectionReceipts.Contains((ReceiptType)x.ReceiptType)))
+                            && ReceiptHelper.PrimaryReceipts.Union(ReceiptHelper.PrimaryCorrectionReceipts)
+                                .Contains((ReceiptType)x.ReceiptType))
                 .Select(x => x.FiscalEntityId);
 
             // получить сущности, по которым должны быть первичные чеки
