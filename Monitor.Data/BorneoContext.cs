@@ -1,6 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Monitor.Data.App;
+using Monitor.Data.Ofr;
+using Monitor.Data.Pmt;
 using Monitor.Data.Prd;
+using Monitor.Data.Rcp;
 using Monitor.Data.Store;
 
 namespace Monitor.Data;
@@ -22,9 +25,19 @@ public class BorneoContext : DbContext
 
     public virtual DbSet<Product> Products { get; set; }
 
-//    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-//#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-//        => optionsBuilder.UseSqlServer("Server=localhost,1433;Database=LimeClientMonitorDb;User Id=sa;Password=YourStrong@Passw0rd;Encrypt=False;");
+    public virtual DbSet<AdditionalProduct> AdditionalProducts { get; set; }
+
+    public virtual DbSet<Receipt> Receipts { get; set; }
+
+    public virtual DbSet<Payment> Payments { get; set; }
+
+    public virtual DbSet<PaymentWay> PaymentWays { get; set; }
+
+    public virtual DbSet<Route> Routes { get; set; }
+
+    public virtual DbSet<FiscalEventLog> FiscalEventLogs { get; set; }
+
+    public virtual DbSet<OperationLog> OperationLogs { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -140,5 +153,159 @@ public class BorneoContext : DbContext
                 .IsConcurrencyToken();
             entity.Property(e => e.Uid).HasMaxLength(38);
         });
+
+        modelBuilder.Entity<AdditionalProduct>(entity =>
+        {
+            entity.ToTable("AdditionalProduct", "Ofr");
+
+            entity.HasIndex(e => e.ClientId, "IX_ofr_AdditionalProduct_ClientId");
+
+            entity.HasIndex(e => e.ContractNumber, "IX_ofr_AdditionalProduct_ContractNumber").IsUnique();
+
+            entity.HasIndex(e => e.RelatedProductUid, "IX_ofr_AdditionalProduct_ProductUid");
+
+            entity.Property(e => e.ContractNumber).HasMaxLength(40);
+            entity.Property(e => e.PaymentSource).HasDefaultValue(1);
+            entity.Property(e => e.RelatedProductUid).HasMaxLength(38);
+            entity.Property(e => e.Timestamp)
+                .IsRowVersion()
+                .IsConcurrencyToken();
+        });
+
+        modelBuilder.Entity<Receipt>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK_Rcp.Receipt");
+
+            entity.ToTable("Receipt", "Rcp");
+
+            entity.HasIndex(e => e.ExternalUid, "IX_ExternalUid").IsUnique();
+
+            entity.HasIndex(e => new { e.FiscalEntityId, e.FiscalEntityType }, "IX_PaymentId");
+
+            entity.Property(e => e.FiscalEntityType).HasDefaultValue(1);
+            entity.Property(e => e.Sum).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.Timestamp)
+                .IsRowVersion()
+                .IsConcurrencyToken();
+        });
+
+        modelBuilder.Entity<Payment>(entity =>
+        {
+            entity.ToTable("Payment", "Pmt");
+
+            entity.HasIndex(e => e.PaymentWayId, "IX_Payment_PaymentWayId");
+
+            entity.HasIndex(e => new { e.ContractNumber, e.PaymentWayId }, "IX_pmt_Payment_Contractnumber").HasFillFactor(85);
+
+            entity.HasIndex(e => e.Order, "IX_pmt_Payment_Order");
+
+            entity.HasIndex(e => new { e.PaymentStatus, e.CreatedOn }, "IX_pmt_Payment_Status_CreatedOn").HasFillFactor(80);
+
+            entity.HasIndex(e => new { e.PaymentWayId, e.PaymentType, e.PaymentStatus, e.CreatedOn }, "Ix_pmt_Payment_PWid_PT_PS_CreatedOn").HasFillFactor(80);
+
+            entity.Property(e => e.Amount).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.CommissionAmount).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.ContractNumber).HasMaxLength(255);
+            entity.Property(e => e.Order).HasMaxLength(50);
+            entity.Property(e => e.OrderDescription).HasMaxLength(2000);
+            entity.Property(e => e.Timestamp)
+                .IsRowVersion()
+                .IsConcurrencyToken();
+        });
+
+        modelBuilder.Entity<InsurancePolicy>(entity =>
+        {
+            entity.ToTable("InsurancePolicy", "Ofr");
+
+            entity.Property(e => e.Id).ValueGeneratedNever();
+            entity.Property(e => e.AgentCode).HasMaxLength(50);
+            entity.Property(e => e.Amount).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.CostCoefficient).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.InsuranceSum).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.OrganizationCode).HasMaxLength(50);
+            entity.Property(e => e.Premium).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.TermCostCoefficient).HasColumnType("decimal(18, 2)");
+        });
+
+        modelBuilder.Entity<PaymentWay>(entity =>
+        {
+            entity.ToTable("PaymentWay", "Pmt");
+
+            entity.HasIndex(e => e.CounterpartyType, "IX_PaymentWay_CounterpartyType");
+
+            entity.HasIndex(e => e.RouteId, "IX_PaymentWay_RouteId");
+
+            entity.Property(e => e.Timestamp)
+                .IsRowVersion()
+                .IsConcurrencyToken();
+
+            entity.HasOne(d => d.Route).WithMany(p => p.PaymentWays)
+                .HasForeignKey(d => d.RouteId)
+                .OnDelete(DeleteBehavior.ClientSetNull);
+        });
+
+        modelBuilder.Entity<Route>(entity =>
+        {
+            entity.ToTable("Route", "Pmt");
+
+            entity.HasIndex(e => new { e.Direction, e.Way, e.Provider }, "IX_Route_Direction_Way_Provider").IsUnique();
+
+            entity.Property(e => e.Timestamp)
+                .IsRowVersion()
+                .IsConcurrencyToken();
+        });
+
+        modelBuilder.Entity<FiscalEventLog>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK_Rcp.PaymentEventLog");
+
+            entity.ToTable("FiscalEventLog", "Rcp");
+
+            entity.HasIndex(e => new { e.FiscalEntityId, e.FiscalEntityType }, "IX_PaymentId");
+
+            entity.Property(e => e.EventType).HasDefaultValue(1);
+            entity.Property(e => e.FiscalEntityType).HasDefaultValue(1);
+            entity.Property(e => e.Timestamp)
+                .IsRowVersion()
+                .IsConcurrencyToken();
+        });
+
+        modelBuilder.Entity<OperationLog>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK_Prd.OperationLog");
+
+            entity.ToTable("OperationLog", "Prd");
+
+            entity.HasIndex(e => e.OperationDate, "IX_OperationDate");
+
+            entity.HasIndex(e => new { e.ProductId, e.OperationDate, e.Number, e.Suspended }, "UQ_prd_OperationLog_ProductId_OperationDate_Number_Suspended")
+                .IsUnique()
+                .HasFillFactor(75);
+
+            entity.Property(e => e.Timestamp)
+                .IsRowVersion()
+                .IsConcurrencyToken();
+        });
+
+        modelBuilder.HasSequence("AdditionalContractNumberCounter", "Doc").StartsAt(8000000L);
+        modelBuilder.HasSequence("ClkSrvNumberCounter", "Doc")
+            .HasMin(0L)
+            .HasMax(9999999L);
+        modelBuilder.HasSequence("ContractNumberCounter", "Doc").StartsAt(8000000L);
+        modelBuilder.HasSequence<int>("DocumentRegisterLine", "Acc").StartsAt(100000L);
+        modelBuilder.HasSequence("InquiryNumberCounter", "Doc");
+        modelBuilder.HasSequence("InsuranceNumberCounter", "Doc");
+        modelBuilder.HasSequence("InsurancePECONumberCounter", "Doc");
+        modelBuilder.HasSequence("InsuranceRGSNumberCounter", "Doc").StartsAt(0L);
+        modelBuilder.HasSequence("LegalAdvaKongaNumberCounter", "Doc")
+            .HasMin(0L)
+            .HasMax(9999999L);
+        modelBuilder.HasSequence("LegalD2NumberCounter", "Doc")
+            .HasMin(0L)
+            .HasMax(99999L);
+        modelBuilder.HasSequence("LegalNumberCounter", "Doc")
+            .HasMin(0L)
+            .HasMax(999999999L);
+        modelBuilder.HasSequence<int>("OperationRegisterLine", "Acc");
     }
 }

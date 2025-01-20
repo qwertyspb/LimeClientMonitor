@@ -1,5 +1,5 @@
 ﻿using Microsoft.Extensions.Primitives;
-using Monitor.Constants;
+using Monitor.Common.Constants;
 
 namespace Monitor.API.Middlewares;
 

@@ -1,8 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Monitor.Core;
 using Monitor.Data.Prd;
+using Monitor.Domain.Requests;
+using Monitor.Domain.Responses;
 
-namespace Monitor.Domain;
+namespace Monitor.Domain.Queries;
 
 public class TestQuery(HandlerContext context) : QueryHandler<TestRequest, Result<TestResponse>>(context)
 {

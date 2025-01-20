@@ -24,8 +24,8 @@ public abstract class QueryHandler<TRequest, TResponse> : IRequestHandler<TReque
 
     protected abstract TResponse ErrorHandler(Exception e);
 
-    protected virtual Result<TValue> Failure<TValue>(Exception e) =>
-        Result.Failure<TValue>(new Error("Error.Sql", e.Message));
+    protected virtual Result<TValue> Failure<TValue>(Exception e)
+        => Result.Failure<TValue>(new Error("Error.Sql", e.Message));
 
     public async Task<TResponse> Handle(TRequest request, CancellationToken token)
     {

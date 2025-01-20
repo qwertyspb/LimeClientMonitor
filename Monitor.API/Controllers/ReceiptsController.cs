@@ -1,0 +1,35 @@
+﻿using AutoMapper;
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
+using Monitor.API.Extensions;
+using Monitor.API.Models;
+using Monitor.Domain.Requests;
+using Swashbuckle.AspNetCore.Annotations;
+
+namespace Monitor.API.Controllers;
+
+[Route("[controller]")]
+public class ReceiptsController(
+    IMediator mediator,
+    IMapper mapper,
+    IConfiguration config) : MonitorBaseController(config)
+{
+    [HttpGet]
+    [Route("[action]")]
+    [SwaggerResponse(200, Type = typeof(FiscalEntitiesWoPrimaryReceiptsApiResponse))]
+    [SwaggerResponse(400)]
+    public async Task<IActionResult> GetFiscalEntitiesWoPrimaryReceipts(
+        [FromQuery] FiscalEntitiesWoPrimaryReceiptsApiRequest model,
+        CancellationToken token)
+    {
+        var request = new FiscalEntitiesWoPrimaryReceiptsRequest(ConnectionString)
+        {
+            StartDate = model.StartDate,
+            EndDate = model.EndDate
+        };
+
+        var result = await mediator.Send(request, token);
+
+        return result.Result(mapper.Map<FiscalEntitiesWoPrimaryReceiptsApiResponse>);
+    }
+}

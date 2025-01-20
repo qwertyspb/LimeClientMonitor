@@ -1,4 +1,4 @@
-﻿namespace Monitor.Domain;
+﻿namespace Monitor.Domain.Responses;
 
 public class TestResponse
 {
