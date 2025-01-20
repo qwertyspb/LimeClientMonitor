@@ -16,9 +16,17 @@ public class ApplicationsController(IMediator mediator, IMapper mapper,
     [Route("[action]")]
     [SwaggerResponse(200, Type = typeof(ProductsNotAppliedToApprovalsApiResponse))]
     [SwaggerResponse(400)]
-    public async Task<IActionResult> GetProductsNotAppliedToApprovals(CancellationToken token)
+    public async Task<IActionResult> GetProductsNotAppliedToApprovals(
+        [FromQuery] FiscalEntitiesWoPrimaryReceiptsApiRequest model, CancellationToken token)
     {
-        var result = await mediator.Send(new ProductsNotAppliedToApprovalsRequest(ConnectionString), token);
+        var request = new ProductsNotAppliedToApprovalsRequest(ConnectionString)
+        {
+            StartDate = model.StartDate,
+            EndDate = model.EndDate
+        };
+
+        var result = await mediator.Send(request, token);
+
         return result.Result(mapper.Map<ProductsNotAppliedToApprovalsApiResponse>);
     }
 }

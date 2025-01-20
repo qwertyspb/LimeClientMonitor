@@ -1,5 +1,6 @@
 ﻿using FluentValidation;
 using Monitor.Domain.Requests;
+using Monitor.Domain.Validators.General;
 
 namespace Monitor.Domain.Validators;
 
@@ -7,12 +8,7 @@ public class FiscalEntitiesWoPrimaryReceiptsRequestValidator : AbstractValidator
 {
     public FiscalEntitiesWoPrimaryReceiptsRequestValidator()
     {
-        RuleFor(x => x.StartDate)
-            .NotEmpty();
-        RuleFor(x => x.EndDate)
-            .NotEmpty();
-
-        RuleFor(x => x.StartDate)
-            .LessThanOrEqualTo(x => x.EndDate);
+        RuleFor(x => x)
+            .SetValidator(new DatePeriodValidator());
     }
 }

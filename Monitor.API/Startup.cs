@@ -34,7 +34,7 @@ public class Startup(IConfiguration configuration)
 
         services.AddMediatR(cfg =>
         {
-            cfg.RegisterServicesFromAssemblyContaining<TestRequest>();
+            cfg.RegisterServicesFromAssemblyContaining<FiscalEntitiesWoPrimaryReceiptsRequest>();
             cfg.AddOpenBehavior(typeof(ValidationPipelineBehavior<,>));
         });
 

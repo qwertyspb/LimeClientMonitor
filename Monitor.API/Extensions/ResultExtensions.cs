@@ -11,7 +11,15 @@ public static class ResultExtensions
             : new BadRequestObjectResult(result.Error);
 
     public static IActionResult Result<T, TResult>(this Result<T> result, Func<T, TResult> map)
-        => result.IsSuccess
+    {
+        if (result is ValidationResult<T> { IsFailure: true } validationResult)
+            return new BadRequestObjectResult(validationResult.Errors);
+
+        return result.IsSuccess
             ? new OkObjectResult(map(result.Value))
-            : new BadRequestObjectResult(result.Error);
+            : new ObjectResult(result.Error)
+            {
+                StatusCode = StatusCodes.Status500InternalServerError
+            };
+    }
 }
