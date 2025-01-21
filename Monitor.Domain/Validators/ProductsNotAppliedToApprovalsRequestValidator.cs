@@ -9,6 +9,6 @@ public class ProductsNotAppliedToApprovalsRequestValidator : AbstractValidator<P
     public ProductsNotAppliedToApprovalsRequestValidator()
     {
         RuleFor(x => x)
-            .SetValidator(new DatePeriodValidator());
+            .SetValidator(new DatePeriodValidator(TimeSpan.FromDays(10)));
     }
 }
