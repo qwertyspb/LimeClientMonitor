@@ -1,4 +1,4 @@
-﻿namespace Monitor.Common.Enums;
+﻿namespace Monitor.Common.Enums.Rcp;
 
 /// <summary>
 /// Типы чеков и ошибок

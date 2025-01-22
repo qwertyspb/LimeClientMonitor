@@ -14,5 +14,7 @@ public class MappingProfile : Profile
 
         CreateMap<ProductsNotAppliedToApprovalsResponse, ProductsNotAppliedToApprovalsApiResponse>();
         CreateMap<NotAppliedProductDto, NotAppliedProductApiDto>();
+
+        CreateMap<DoubleSendPaymentsResponse, DoubleSendPaymentsApiResponse>();
     }
 }

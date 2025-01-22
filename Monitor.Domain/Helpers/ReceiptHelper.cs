@@ -1,4 +1,4 @@
-﻿using Monitor.Common.Enums;
+﻿using Monitor.Common.Enums.Rcp;
 
 namespace Monitor.Domain.Helpers;
 
