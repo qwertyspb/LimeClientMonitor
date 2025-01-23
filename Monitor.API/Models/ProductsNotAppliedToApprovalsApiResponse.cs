@@ -2,5 +2,8 @@
 
 public class ProductsNotAppliedToApprovalsApiResponse
 {
-    public List<NotAppliedProductApiDto> NotAppliedProducts { get; set; }
+    public int ProductId { get; set; }
+    public int ApplicationId { get; set; }
+    public int ApprovalId { get; set; }
+    public bool WillBeProcessByJob { get; set; }
 }

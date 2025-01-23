@@ -13,7 +13,6 @@ public class MappingProfile : Profile
         CreateMap<FiscalEntityWoReceiptDto, FiscalEntityWoReceiptApiDto>();
 
         CreateMap<ProductsNotAppliedToApprovalsResponse, ProductsNotAppliedToApprovalsApiResponse>();
-        CreateMap<NotAppliedProductDto, NotAppliedProductApiDto>();
 
         CreateMap<DoubleSendPaymentsResponse, DoubleSendPaymentsApiResponse>();
     }

@@ -4,15 +4,14 @@ using Monitor.Data.App;
 using Monitor.Data.Prd;
 using Monitor.Domain.Requests;
 using Monitor.Domain.Responses;
-using Monitor.Domain.Responses.Dto;
 using Newtonsoft.Json;
 
 namespace Monitor.Domain.Queries;
 
 public class ProductsNotAppliedToApprovalsQuery(HandlerContext context)
-    : QueryHandler<ProductsNotAppliedToApprovalsRequest, Result<ProductsNotAppliedToApprovalsResponse>>(context)
+    : QueryHandler<ProductsNotAppliedToApprovalsRequest, Result<ProductsNotAppliedToApprovalsResponse[]>>(context)
 {
-    protected override async Task<Result<ProductsNotAppliedToApprovalsResponse>> Invoke(
+    protected override async Task<Result<ProductsNotAppliedToApprovalsResponse[]>> Invoke(
         ProductsNotAppliedToApprovalsRequest request, CancellationToken token)
     {
         var applications = Query<Application>();
@@ -56,7 +55,7 @@ public class ProductsNotAppliedToApprovalsQuery(HandlerContext context)
                 if (!approvalId.HasValue)
                     return null;
 
-                return new NotAppliedProductDto
+                return new ProductsNotAppliedToApprovalsResponse
                 {
                     ApplicationId = x.ApplicationId,
                     ProductId = x.ProductId,
@@ -65,12 +64,9 @@ public class ProductsNotAppliedToApprovalsQuery(HandlerContext context)
                 };
             })
             .Where(x => x != null)
-            .ToList();
+            .ToArray();
 
-        return new ProductsNotAppliedToApprovalsResponse
-        {
-            NotAppliedProducts = result
-        };
+        return result;
     }
 
     private static int? GetApprovalId(string snapshot)
@@ -88,6 +84,6 @@ public class ProductsNotAppliedToApprovalsQuery(HandlerContext context)
         public int? ApprovalId { get; set; }
     }
 
-    protected override Result<ProductsNotAppliedToApprovalsResponse> ErrorHandler(Exception e)
-        => Failure<ProductsNotAppliedToApprovalsResponse>(e);
+    protected override Result<ProductsNotAppliedToApprovalsResponse[]> ErrorHandler(Exception e)
+        => Failure<ProductsNotAppliedToApprovalsResponse[]>(e);
 }

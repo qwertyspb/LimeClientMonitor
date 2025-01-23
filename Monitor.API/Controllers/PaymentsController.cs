@@ -14,7 +14,7 @@ public class PaymentsController(IMediator mediator, IMapper mapper,
 {
     [HttpGet]
     [Route("[action]")]
-    [SwaggerResponse(200, Type = typeof(DoubleSendPaymentsApiResponse))]
+    [SwaggerResponse(200, Type = typeof(DoubleSendPaymentsApiResponse[]))]
     [SwaggerResponse(400)]
     public async Task<IActionResult> GetDoubleSendPayment(
         [FromQuery] DoubleSendPaymentsApiRequest model, CancellationToken token)

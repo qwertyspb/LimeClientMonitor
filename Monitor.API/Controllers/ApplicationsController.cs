@@ -14,7 +14,7 @@ public class ApplicationsController(IMediator mediator, IMapper mapper,
 {
     [HttpGet]
     [Route("[action]")]
-    [SwaggerResponse(200, Type = typeof(ProductsNotAppliedToApprovalsApiResponse))]
+    [SwaggerResponse(200, Type = typeof(ProductsNotAppliedToApprovalsApiResponse[]))]
     [SwaggerResponse(400)]
     public async Task<IActionResult> GetProductsNotAppliedToApprovals(
         [FromQuery] FiscalEntitiesWoPrimaryReceiptsApiRequest model, CancellationToken token)
@@ -27,6 +27,6 @@ public class ApplicationsController(IMediator mediator, IMapper mapper,
 
         var result = await mediator.Send(request, token);
 
-        return result.Result(mapper.Map<ProductsNotAppliedToApprovalsApiResponse>);
+        return result.Result(mapper.Map<ProductsNotAppliedToApprovalsApiResponse[]>);
     }
 }
