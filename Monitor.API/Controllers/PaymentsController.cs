@@ -22,7 +22,8 @@ public class PaymentsController(IMediator mediator, IMapper mapper,
         var request = new DoubleSendPaymentsRequest(ConnectionString)
         {
             StartDate = model.StartDate,
-            EndDate = model.EndDate
+            EndDate = model.EndDate,
+            AllTimeQuery = model.AllTimeQuery
         };
 
         var result = await mediator.Send(request, token);

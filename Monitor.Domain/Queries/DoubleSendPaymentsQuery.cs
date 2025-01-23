@@ -17,19 +17,13 @@ public class DoubleSendPaymentsQuery(HandlerContext context)
             .Where(x => x.PaymentType == (int)PaymentType.Credit
                         && PaymentHelper.SuccessfulStatuses.Contains(
                             (PaymentStatus)x.PaymentStatus))
-            .Select(x => new
-            {
-                PaymentId = x.Id,
-                x.ContractNumber,
-                x.CreatedOn
-            })
             .GroupBy(x => x.ContractNumber)
-            .Where(grp => grp.Count() > 1
-                          && grp.Any(x => x.CreatedOn >= request.StartDate && x.CreatedOn <= request.EndDate))
+            .Where(grp => grp.Count() > 1 && (request.AllTimeQuery ||
+                                              grp.Any(x =>
+                                                  x.CreatedOn >= request.StartDate && x.CreatedOn <= request.EndDate)))
             .Select(grp => new DoubleSendPaymentsResponse
             {
-                ContractNumber = grp.Key,
-                PaymentIds = grp.Select(x => x.PaymentId).ToArray()
+                ContractNumber = grp.Key
             })
             .ToArrayAsync(token);
 

@@ -8,7 +8,8 @@ public class DoubleSendPaymentsRequestValidator : AbstractValidator<DoubleSendPa
 {
     public DoubleSendPaymentsRequestValidator()
     {
-        //RuleFor(x => x)
-        //    .SetValidator(new DatePeriodValidator())
+        When(x => !x.AllTimeQuery, () =>
+            RuleFor(x => x)
+                .SetValidator(new DatePeriodValidator(TimeSpan.FromDays(30))));
     }
 }
