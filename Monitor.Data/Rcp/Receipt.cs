@@ -16,7 +16,7 @@ public class Receipt
 
     public int Status { get; set; }
 
-    public string ReceiptSnapshot { get; set; } = null!;
+    public string ReceiptSnapshot { get; set; }
 
     public decimal Sum { get; set; }
 
@@ -28,17 +28,17 @@ public class Receipt
 
     public DateTime? ResultedOn { get; set; }
 
-    public string? ResultSnapshot { get; set; }
+    public string ResultSnapshot { get; set; }
 
-    public string? FnNumber { get; set; }
+    public string FnNumber { get; set; }
 
     public long FiscalDocumentAttribute { get; set; }
 
     public long FiscalReceiptNumber { get; set; }
 
-    public string? ErrorSnapshot { get; set; }
+    public string ErrorSnapshot { get; set; }
 
-    public byte[] Timestamp { get; set; } = null!;
+    public byte[] Timestamp { get; set; }
 
     public DateTime CreatedOn { get; set; }
 
@@ -50,7 +50,7 @@ public class Receipt
 
     public long FiscalDocumentNumber { get; set; }
 
-    public string? ReceiptUrl { get; set; }
+    public string ReceiptUrl { get; set; }
 
     public int FiscalEntityType { get; set; }
 }

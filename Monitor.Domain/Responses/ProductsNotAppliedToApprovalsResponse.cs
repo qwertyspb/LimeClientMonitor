@@ -1,8 +1,9 @@
-﻿using Monitor.Domain.Responses.Dto;
-
-namespace Monitor.Domain.Responses;
+﻿namespace Monitor.Domain.Responses;
 
 public class ProductsNotAppliedToApprovalsResponse
 {
-    public List<NotAppliedProductDto> NotAppliedProducts { get; set; }
+    public int ProductId { get; set; }
+    public int ApplicationId { get; set; }
+    public int ApprovalId { get; set; }
+    public bool WillBeProcessByJob { get; set; }
 }

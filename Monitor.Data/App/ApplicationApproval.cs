@@ -30,7 +30,7 @@ public class ApplicationApproval
 
     public bool CanProlong { get; set; }
 
-    public byte[]? Timestamp { get; set; }
+    public byte[] Timestamp { get; set; }
 
     public DateTime CreatedOn { get; set; }
 
@@ -42,5 +42,11 @@ public class ApplicationApproval
 
     public bool RecommendedByScore { get; set; }
 
-    public virtual Application Application { get; set; } = null!;
+    public Guid? ModifiedBy { get; set; }
+
+    public DateTime? ModifiedOn { get; set; }
+
+    public bool IsPermanentPercent { get; set; }
+
+    public virtual Application Application { get; set; }
 }

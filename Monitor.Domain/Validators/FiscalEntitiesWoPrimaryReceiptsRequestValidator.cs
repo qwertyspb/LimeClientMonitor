@@ -9,6 +9,6 @@ public class FiscalEntitiesWoPrimaryReceiptsRequestValidator : AbstractValidator
     public FiscalEntitiesWoPrimaryReceiptsRequestValidator()
     {
         RuleFor(x => x)
-            .SetValidator(new DatePeriodValidator());
+            .SetValidator(new DatePeriodValidator(TimeSpan.FromDays(180)));
     }
 }

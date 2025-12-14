@@ -1,5 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Monitor.Common.Enums;
+using Monitor.Common.Enums.Ofr;
+using Monitor.Common.Enums.Pmt;
+using Monitor.Common.Enums.Rcp;
 using Monitor.Core;
 using Monitor.Data.Ofr;
 using Monitor.Data.Pmt;
@@ -113,7 +116,7 @@ public class FiscalEntitiesWoPrimaryReceiptsQuery(HandlerContext context)
                join pw in paymentWays on p.PaymentWayId equals pw.Id
                join r in routes on pw.RouteId equals r.Id
 
-               where (p.PaymentStatus == (int)PaymentStatus.Success || p.PaymentStatus == (int)PaymentStatus.Accounted)
+               where (PaymentHelper.SuccessfulStatuses.Contains((PaymentStatus)p.PaymentStatus))
                      && r.Direction == (int)PaymentDirection.From // только входящие платежи
                      && !string.IsNullOrEmpty(p.ContractNumber) // не учитываем привязки карт
                      && p.CreatedOn >= request.StartDate

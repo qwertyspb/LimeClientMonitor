@@ -4,7 +4,7 @@ public class AdditionalProduct
 {
     public int Id { get; set; }
 
-    public byte[]? Timestamp { get; set; }
+    public byte[] Timestamp { get; set; }
 
     public DateTime CreatedOn { get; set; }
 
@@ -16,11 +16,11 @@ public class AdditionalProduct
 
     public int ClientId { get; set; }
 
-    public string ContractNumber { get; set; } = null!;
+    public string ContractNumber { get; set; }
 
     public int PurchaseSource { get; set; }
 
-    public string? RelatedProductUid { get; set; }
+    public string RelatedProductUid { get; set; }
 
     public int PaymentSource { get; set; }
 }

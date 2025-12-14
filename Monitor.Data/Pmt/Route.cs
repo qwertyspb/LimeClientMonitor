@@ -16,7 +16,7 @@ public class Route
 
     public int Proportion { get; set; }
 
-    public byte[]? Timestamp { get; set; }
+    public byte[] Timestamp { get; set; }
 
     public DateTime CreatedOn { get; set; }
 
