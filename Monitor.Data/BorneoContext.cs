@@ -47,17 +47,23 @@ public class BorneoContext : DbContext
         {
             entity.ToTable("Application", "App");
 
-            entity.HasIndex(e => e.ClientId, "IX_Application_ClientId");
-
             entity.HasIndex(e => e.CreatedOn, "IX_Application_CreatedOn");
 
+            entity.HasIndex(e => e.OriginalApplicationId, "IX_Application_OriginalApplicationId");
+
+            entity.HasIndex(e => e.RescoringDate, "IX_Application_RescoringDate");
+
             entity.HasIndex(e => e.Uid, "IX_Application_Uid");
+
+            entity.HasIndex(e => e.ClientUid, "IX_ClientUid");
 
             entity.Property(e => e.Amount).HasColumnType("decimal(18, 2)");
             entity.Property(e => e.Timestamp)
                 .IsRowVersion()
                 .IsConcurrencyToken();
             entity.Property(e => e.Uid).HasMaxLength(38);
+
+            entity.HasOne(d => d.OriginalApplication).WithMany(p => p.InverseOriginalApplication).HasForeignKey(d => d.OriginalApplicationId);
         });
 
         modelBuilder.Entity<ApplicationApproval>(entity =>
@@ -74,14 +80,15 @@ public class BorneoContext : DbContext
 
             entity.HasIndex(e => e.ProductId, "IX_ApplicationApproval_ProductId");
 
+            entity.Property(e => e.IsPermanentPercent).HasDefaultValue(true);
             entity.Property(e => e.MaxAmount).HasColumnType("decimal(18, 2)");
             entity.Property(e => e.MinAmount).HasColumnType("decimal(18, 2)");
-            entity.Property(e => e.PenaltyPercent)
-                .HasDefaultValueSql("((0.0))")
-                .HasColumnType("decimal(18, 2)");
-            entity.Property(e => e.PercentPerDay).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.PenaltyPercent).HasColumnType("decimal(18, 3)");
+            entity.Property(e => e.PercentPerDay).HasColumnType("decimal(18, 3)");
+
+
             entity.Property(e => e.RecommendedByScore).HasDefaultValue(true);
-            entity.Property(e => e.ReductionFactor).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.ReductionFactor).HasColumnType("decimal(18, 3)");
             entity.Property(e => e.Timestamp)
                 .IsRowVersion()
                 .IsConcurrencyToken();
@@ -144,13 +151,22 @@ public class BorneoContext : DbContext
             entity.HasIndex(e => e.StartedOn, "IX_prd_Product_StartedOn").HasFillFactor(90);
 
             entity.Property(e => e.Amount).HasColumnType("decimal(18, 2)");
-            entity.Property(e => e.ContractNumber).HasMaxLength(40);
+            entity.Property(e => e.ConditionSnapshot).IsRequired();
+
+            entity.Property(e => e.ContractNumber)
+                .IsRequired()
+                .HasMaxLength(40);
+
             entity.Property(e => e.Currency)
+                .IsRequired()
                 .HasMaxLength(6)
                 .HasDefaultValueSql("((810))");
+
             entity.Property(e => e.Timestamp)
+                .IsRequired()
                 .IsRowVersion()
                 .IsConcurrencyToken();
+
             entity.Property(e => e.Uid).HasMaxLength(38);
         });
 
@@ -164,7 +180,9 @@ public class BorneoContext : DbContext
 
             entity.HasIndex(e => e.RelatedProductUid, "IX_ofr_AdditionalProduct_ProductUid");
 
-            entity.Property(e => e.ContractNumber).HasMaxLength(40);
+            entity.Property(e => e.ContractNumber)
+                .IsRequired()
+                .HasMaxLength(40);
             entity.Property(e => e.PaymentSource).HasDefaultValue(1);
             entity.Property(e => e.RelatedProductUid).HasMaxLength(38);
             entity.Property(e => e.Timestamp)
@@ -209,22 +227,11 @@ public class BorneoContext : DbContext
             entity.Property(e => e.Order).HasMaxLength(50);
             entity.Property(e => e.OrderDescription).HasMaxLength(2000);
             entity.Property(e => e.Timestamp)
+                .IsRequired()
                 .IsRowVersion()
                 .IsConcurrencyToken();
-        });
 
-        modelBuilder.Entity<InsurancePolicy>(entity =>
-        {
-            entity.ToTable("InsurancePolicy", "Ofr");
-
-            entity.Property(e => e.Id).ValueGeneratedNever();
-            entity.Property(e => e.AgentCode).HasMaxLength(50);
-            entity.Property(e => e.Amount).HasColumnType("decimal(18, 2)");
-            entity.Property(e => e.CostCoefficient).HasColumnType("decimal(18, 2)");
-            entity.Property(e => e.InsuranceSum).HasColumnType("decimal(18, 2)");
-            entity.Property(e => e.OrganizationCode).HasMaxLength(50);
-            entity.Property(e => e.Premium).HasColumnType("decimal(18, 2)");
-            entity.Property(e => e.TermCostCoefficient).HasColumnType("decimal(18, 2)");
+            entity.HasOne(d => d.PaymentWay).WithMany(p => p.Payments).HasForeignKey(d => d.PaymentWayId);
         });
 
         modelBuilder.Entity<PaymentWay>(entity =>
@@ -235,7 +242,10 @@ public class BorneoContext : DbContext
 
             entity.HasIndex(e => e.RouteId, "IX_PaymentWay_RouteId");
 
+            entity.Property(e => e.Description).HasMaxLength(200);
+            entity.Property(e => e.OfferLink).HasMaxLength(100);
             entity.Property(e => e.Timestamp)
+                .IsRequired()
                 .IsRowVersion()
                 .IsConcurrencyToken();
 
@@ -253,6 +263,20 @@ public class BorneoContext : DbContext
             entity.Property(e => e.Timestamp)
                 .IsRowVersion()
                 .IsConcurrencyToken();
+        });
+
+        modelBuilder.Entity<InsurancePolicy>(entity =>
+        {
+            entity.ToTable("InsurancePolicy", "Ofr");
+
+            entity.Property(e => e.Id).ValueGeneratedNever();
+            entity.Property(e => e.AgentCode).HasMaxLength(50);
+            entity.Property(e => e.Amount).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.CostCoefficient).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.InsuranceSum).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.OrganizationCode).HasMaxLength(50);
+            entity.Property(e => e.Premium).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.TermCostCoefficient).HasColumnType("decimal(18, 2)");
         });
 
         modelBuilder.Entity<FiscalEventLog>(entity =>
@@ -282,9 +306,17 @@ public class BorneoContext : DbContext
                 .IsUnique()
                 .HasFillFactor(75);
 
+            entity.Property(e => e.CommandType).IsRequired();
+
             entity.Property(e => e.Timestamp)
+                .IsRequired()
                 .IsRowVersion()
                 .IsConcurrencyToken();
+
+            entity.HasOne(d => d.Product).WithMany(p => p.OperationLogs)
+                .HasForeignKey(d => d.ProductId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Prd.OperationLog_Prd.Product_Product_Id");
         });
 
         modelBuilder.HasSequence("AdditionalContractNumberCounter", "Doc").StartsAt(8000000L);

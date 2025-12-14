@@ -10,13 +10,13 @@ public class FiscalEventLog
 
     public Guid? ExternalUid { get; set; }
 
-    public string? Reason { get; set; }
+    public string Reason { get; set; }
 
     public DateTime CreatedOn { get; set; }
 
     public Guid CreatedBy { get; set; }
 
-    public byte[] Timestamp { get; set; } = null!;
+    public byte[] Timestamp { get; set; }
 
     public int EventType { get; set; }
 

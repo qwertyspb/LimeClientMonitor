@@ -1,9 +1,7 @@
 ﻿namespace Monitor.Data.Ofr;
 
-public class InsurancePolicy
+public class InsurancePolicy : AdditionalProduct
 {
-    public int Id { get; set; }
-
     public decimal Amount { get; set; }
 
     public int Period { get; set; }
@@ -26,9 +24,9 @@ public class InsurancePolicy
 
     public DateTime? ExpiryPaymentDate { get; set; }
 
-    public string? OrganizationCode { get; set; }
+    public string OrganizationCode { get; set; }
 
     public DateTime? StartedOn { get; set; }
 
-    public string? AgentCode { get; set; }
+    public string AgentCode { get; set; }
 }

@@ -12,15 +12,15 @@ public class Product
 
     public Guid? ModifiedBy { get; set; }
 
-    public byte[] Timestamp { get; set; } = null!;
+    public byte[] Timestamp { get; set; }
 
-    public string ContractNumber { get; set; } = null!;
+    public string ContractNumber { get; set; }
 
     public int ClientId { get; set; }
 
-    public string ConditionSnapshot { get; set; } = null!;
+    public string ConditionSnapshot { get; set; }
 
-    public string Currency { get; set; } = null!;
+    public string Currency { get; set; }
 
     public decimal Amount { get; set; }
 
@@ -34,7 +34,7 @@ public class Product
 
     public bool IsPaused { get; set; }
 
-    public string? Uid { get; set; }
+    public string Uid { get; set; }
 
     public DateTime? MinRecalcDate { get; set; }
 
@@ -45,4 +45,12 @@ public class Product
     public DateTime? LastGracePeriodEndDate { get; set; }
 
     public DateTime? TkLimitReachedDate { get; set; }
+
+    public DateTime? OffBalanceDate { get; set; }
+
+    public bool RollbackIsPossible { get; set; }
+
+    public DateTime? StopAccrualsDate { get; set; }
+
+    public virtual ICollection<OperationLog> OperationLogs { get; set; } = new List<OperationLog>();
 }

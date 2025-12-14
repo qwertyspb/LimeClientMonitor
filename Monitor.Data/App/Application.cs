@@ -4,7 +4,7 @@ public class Application
 {
     public int Id { get; set; }
 
-    public int ClientId { get; set; }
+    public int? ClientId { get; set; }
 
     public decimal Amount { get; set; }
 
@@ -16,9 +16,9 @@ public class Application
 
     public int Stage { get; set; }
 
-    public string? Uid { get; set; }
+    public string Uid { get; set; }
 
-    public byte[]? Timestamp { get; set; }
+    public byte[] Timestamp { get; set; }
 
     public DateTime CreatedOn { get; set; }
 
@@ -30,9 +30,25 @@ public class Application
 
     public bool? IsHighPdnConfirmed { get; set; }
 
-    public int ApplicationSource { get; set; }
-
     public DateTime? ClientConfirmationDate { get; set; }
 
+    public int? OriginalApplicationId { get; set; }
+
+    public DateTime? RescoringDate { get; set; }
+
+    public int Initiator { get; set; }
+
+    public bool NeedPostVerifierScoring { get; set; }
+
+    public int LoanType { get; set; }
+
+    public Guid ClientUid { get; set; }
+
+    public int Origin { get; set; }
+
     public virtual ICollection<ApplicationApproval> ApplicationApprovals { get; set; } = new List<ApplicationApproval>();
+
+    public virtual ICollection<Application> InverseOriginalApplication { get; set; } = new List<Application>();
+
+    public virtual Application OriginalApplication { get; set; }
 }
