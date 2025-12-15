@@ -23,7 +23,7 @@ public class ProductsNotAppliedToApprovalsQuery(HandlerContext context)
             from product in products.Where(x => x.CreatedOn >= request.StartDate && x.CreatedOn <= request.EndDate)
             join app in applications on product.Uid equals app.Uid
             join approval in approvals on app.Id equals approval.ApplicationId into apprvs
-            where apprvs.All(x => !x.ProductId.HasValue)
+            where apprvs.All(x => !x.ProductId.HasValue) && product.StartedOn != null
             join log in operationLogs on product.Id equals log.ProductId into logs
             from log in logs.DefaultIfEmpty()
             select new
