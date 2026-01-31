@@ -1,11 +1,13 @@
 "use client";
 
 import { borderColor } from "@/constants/design";
-import { Stack, Box, Link, Text, Flex } from "@chakra-ui/react";
+import { Stack, Box, Link, Text, Flex, Spacer } from "@chakra-ui/react";
 import { HomeIcon, LucideIcon } from "lucide-react";
 import NextLink from "next/link";
 import { SidebarBox } from "./sidebar-box";
 import { ROUTE_DASHBOARD_GENERAL } from "@/constants/routes";
+import HomeButton from "./home-button";
+import SidebarToggleButton from "./sidebar-toggle-button";
 
 export interface SidebarItem {
   label: string;
@@ -30,19 +32,17 @@ export default function Sidebar({ items }: SidebarProps) {
       <Flex direction="column" h="100%">
         <Stack gap={1} mt={-3} ml={-2}>
           {/* Header */}
-          <Box ml={-1} justifyContent="left" alignItems="center" display="flex">
-            <NextLink href={ROUTE_DASHBOARD_GENERAL} passHref>
-              <Link
-                display="block"
-                w="100%"
-                p={2}
-                borderRadius="md"
-                _hover={{ textDecoration: "none", bg: "gray.700" }}
-              >
-                <HomeIcon size={23} />
-              </Link>
-            </NextLink>
-          </Box>
+          <Stack direction="row" align="center">
+            <Box ml={-1} display="flex">
+              <HomeButton />
+            </Box>
+
+            <Spacer />
+
+            <Box ml={-1} display="flex">
+              <SidebarToggleButton />
+            </Box>
+          </Stack>
 
           {/* Menu */}
           {items.map(({ href, icon: Icon, label }) => (
