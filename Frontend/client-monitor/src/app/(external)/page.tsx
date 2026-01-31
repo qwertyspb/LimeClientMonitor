@@ -1,4 +1,4 @@
-import { ROUTE_DASHBOARD_GENERAL } from "@/constants/routes";
+import { ROUTE_DASHBOARD_GENERAL } from "@/constants/routes-constants";
 import { redirect } from "next/navigation";
 
 export default function Home() {

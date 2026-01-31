@@ -2,12 +2,12 @@
 
 import { Providers } from "@/components/ui/providers";
 import Sidebar, { SidebarItem } from "@/app/(main)/dashboard/_components/sidebar";
-import { backgroundColor } from "@/constants/design";
+import { backgroundColor } from "@/constants/design/common-design-constants";
 import {
   ROUTE_DASHBOARD_APPLICATIONS,
   ROUTE_DASHBOARD_PAYMENTS,
   ROUTE_DASHBOARD_RECEIPTS,
-} from "@/constants/routes";
+} from "@/constants/routes-constants";
 import { Box, Theme } from "@chakra-ui/react";
 import {
   FileUserIcon,

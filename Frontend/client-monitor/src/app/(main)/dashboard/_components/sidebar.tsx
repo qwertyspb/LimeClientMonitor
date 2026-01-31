@@ -1,13 +1,20 @@
 "use client";
 
-import { borderColor } from "@/constants/design";
+import { borderColor } from "@/constants/design/common-design-constants";
 import { Stack, Box, Link, Text, Flex, Spacer } from "@chakra-ui/react";
 import { HomeIcon, LucideIcon } from "lucide-react";
 import NextLink from "next/link";
 import { SidebarBox } from "./sidebar-box";
-import { ROUTE_DASHBOARD_GENERAL } from "@/constants/routes";
+import { ROUTE_DASHBOARD_GENERAL } from "@/constants/routes-constants";
 import HomeButton from "./home-button";
 import SidebarToggleButton from "./sidebar-toggle-button";
+import {
+  sidebarBgColor,
+  sidebarBorderRadius,
+  sidebarHoverOnBgColor,
+  sidebarOpenIconSize,
+  sidebarTextStyle,
+} from "@/constants/design/sidebar-design-constants";
 
 export interface SidebarItem {
   label: string;
@@ -27,7 +34,7 @@ export default function Sidebar({ items }: SidebarProps) {
       p={4}
       borderRight="2px solid"
       borderColor={borderColor}
-      bg="gray.900"
+      bg={sidebarBgColor}
     >
       <Flex direction="column" h="100%">
         <Stack gap={1} mt={-3} ml={-2}>
@@ -52,14 +59,12 @@ export default function Sidebar({ items }: SidebarProps) {
                   display="block"
                   w="100%"
                   p={2}
-                  borderRadius="md"
+                  borderRadius={sidebarBorderRadius}
                   _hover={{ textDecoration: "none" }}
                 >
                   <Stack direction="row" align="center" gap={2}>
-                    <Icon size={15} />
-                    <Text fontSize="xs" fontWeight="semibold">
-                      {label}
-                    </Text>
+                    <Icon size={sidebarOpenIconSize} />
+                    <Text {...sidebarTextStyle}>{label}</Text>
                   </Stack>
                 </Link>
               </NextLink>
@@ -74,10 +79,10 @@ export default function Sidebar({ items }: SidebarProps) {
             display="block"
             w="100%"
             p={2}
-            borderRadius="md"
+            borderRadius={sidebarBorderRadius}
             target="_blank"
             rel="noopener noreferrer"
-            _hover={{ textDecoration: "none", bg: "gray.800" }}
+            _hover={{ textDecoration: "none", bg: sidebarHoverOnBgColor }}
           >
             <img
               src="https://static.tildacdn.com/tild3865-6563-4663-b232-363039353262/Group_95.svg"
