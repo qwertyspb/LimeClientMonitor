@@ -1,0 +1,50 @@
+"use client";
+
+import { Providers } from "@/components/ui/providers";
+import Sidebar, { SidebarItem } from "@/components/ui/sidebar";
+import { backgroundColor } from "@/constants/design";
+import {
+  ROUTE_DASHBOARD_APPLICATIONS,
+  ROUTE_DASHBOARD_PAYMENTS,
+  ROUTE_DASHBOARD_RECEIPTS,
+} from "@/constants/routes";
+import { Box, Theme } from "@chakra-ui/react";
+import {
+  FileUserIcon,
+  ReceiptRussianRubleIcon,
+  RussianRubleIcon,
+} from "lucide-react";
+import { ReactNode } from "react";
+
+export default function MainLayout({ children }: { children: ReactNode }) {
+  const menuItems: SidebarItem[] = [
+    {
+      label: "Заявки и одобрения",
+      href: ROUTE_DASHBOARD_APPLICATIONS,
+      icon: FileUserIcon,
+    },
+    {
+      label: "Платежи",
+      href: ROUTE_DASHBOARD_PAYMENTS,
+      icon: RussianRubleIcon,
+    },
+    {
+      label: "Чеки",
+      href: ROUTE_DASHBOARD_RECEIPTS,
+      icon: ReceiptRussianRubleIcon,
+    },
+  ];
+
+  return (
+    <Providers>
+      <Theme appearance="dark" background={backgroundColor}>
+        <Box display="flex" minH="100vh">
+          <Sidebar items={menuItems} />
+          <Box flex="1" p="4">
+            {children}
+          </Box>
+        </Box>
+      </Theme>
+    </Providers>
+  );
+}
