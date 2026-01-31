@@ -1,12 +1,16 @@
 import {
-    sidebarBorderRadius,
+  sidebarBorderRadius,
   sidebarHideIconSize,
   sidebarHoverOnBgColor,
 } from "@/constants/design/sidebar-design-constants";
 import { Button } from "@chakra-ui/react";
 import { PanelLeftCloseIcon } from "lucide-react";
 
-export default function SidebarToggleButton() {
+export default function SidebarToggleButton({
+  collapsed,
+}: {
+  collapsed: boolean;
+}) {
   return (
     <Button
       p={2}

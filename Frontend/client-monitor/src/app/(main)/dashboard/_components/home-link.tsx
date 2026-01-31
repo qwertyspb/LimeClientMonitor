@@ -10,14 +10,15 @@ import {
   sidebarBorderRadius,
 } from "@/constants/design/sidebar-design-constants";
 
-export default function HomeButton() {
+export default function HomeLink() {
   return (
     <NextLink href={ROUTE_DASHBOARD_GENERAL} passHref>
       <Link
-        display="block"
-        w="100%"
+        display="inline-flex"
         p={2}
         borderRadius={sidebarBorderRadius}
+        alignItems="center"
+        justifyContent="center"
         _hover={{ textDecoration: "none", bg: sidebarHoverOnBgColor }}
       >
         <HomeIcon size={sidebarHideIconSize} />
