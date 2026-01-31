@@ -1,7 +1,7 @@
 "use client";
 
 import { Providers } from "@/components/ui/providers";
-import Sidebar, { SidebarItem } from "@/components/ui/sidebar";
+import Sidebar, { SidebarItem } from "@/app/(main)/dashboard/_components/sidebar";
 import { backgroundColor } from "@/constants/design";
 import {
   ROUTE_DASHBOARD_APPLICATIONS,
