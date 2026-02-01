@@ -1,7 +1,15 @@
 "use client";
 
 import { borderColor } from "@/constants/design/common-design-constants";
-import { Stack, Box, Link, Text, Flex, useDisclosure } from "@chakra-ui/react";
+import {
+  Stack,
+  Box,
+  Link,
+  Text,
+  Flex,
+  useDisclosure,
+  Image,
+} from "@chakra-ui/react";
 import { LucideIcon } from "lucide-react";
 import NextLink from "next/link";
 import { SidebarBox } from "./sidebar-box";
@@ -115,10 +123,25 @@ export default function Sidebar({ items }: SidebarProps) {
               rel="noopener noreferrer"
               _hover={{ textDecoration: "none", bg: sidebarHoverOnBgColor }}
             >
-              <img
-                src="https://static.tildacdn.com/tild3865-6563-4663-b232-363039353262/Group_95.svg"
-                alt="Lime Credit Group"
-              />
+              <Stack direction="row">
+                <Box w="20px" h="20px" flexShrink={0}>
+                  <Image
+                    src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB8AAAAgCAMAAADdXFNzAAABNVBMVEVHcExzsTU7biQmbU9cPoFsqTFopzE0cTFdhGporUePe69zsjVkpCwljZE9nX2GU7WRX8BvqzRzsTVWiydZp1k5dUcnakJBfi4XbWpEdiIVgp+PS8KZUM1nTIlkWHlcjStqry4QhrFxszIQh7M9cyAhenWRXb9nrUeUTciPd7d7pFmBmHITYFFsNppcjStqc2lWZ0x0sjZxtDIQiLNmqCyZUs1hnCtoojJssi9YkyhtqjJyrjSTZ8AqbD9CnnWPebWWTcwXf5UYjKopk5OXW8chc2dPoWERgahJgyaNUsBrWoVkrUtaqVc0mYZ2VJpnfVpeZ11+omEdfYQejZ0bZk5ihEVqrT9zsDtmYHh4qUuFjI5dW2dSZ0VMbzKGgpyAk3qAWKs9gEB5X50adoBnk0E1h2JppVnC5Vr+AAAAMXRSTlMAtmT+/pJR/hQrG9PEyDz8jjemiAZtnPyZgGi71cKT1eut69u6+qWtR++U7cyz67i39URT8gAAAiBJREFUKJFlk2df4kAQxhdyIUgT6dJU9KzXEiC5IElEICAdjl4P1O//FW5mgxK450V+M/t/Jjs7mxDyKXv04jKdTl9eRO3kf3ncz89pqkql4PYc0IC7WPyzNVQKhdeiO7BXrDabaNiW917LTdVjxqphQAeU976Wy+rOcKTrqvrO9Pv9b6FIxF3o9cpl5l3Xj7a80dDXiqIwwW0ehXKG0RsNI72przlOUUKmfiIMo+iN+g19+zDMgYLErKCirOv1Ie5gqVar4TCtPrHwPG85wTCkcPXhyAKRLMtgwDUfb8iHCccNRzxPiE1G2fBF/IewzMpJENkIK4oZUYQFG78T2ilniSsDckHuNHEn5FcSDc6R++EGeLNg+qfIU+Q3ygrH3ONwMGtOEASe8swhf0QuoEgKHplT2M9EH3OQ+wWoTBEn8itTf0Al7NeVA7kIy/OCVMXhGRCoJOIIJWycpcfOLaABwiJEKvvxBt4gEm2472iyWOBIWYSiLGM3pD14E+ncfKNJdzH/Rb9g9uzHmZ9+vT/b7cFAxpuwT7rd9ryT3Lvf5LjTmQ8m1HrfXa3mnXHChBO18WzW7t4b2cNq2pnVNhuv8V/Yk19A4+nqYeu2T5dL4H+PX45j3xMIWxtNW04/fqOAY6nVai3gT0/ZbKlUyuc1kGO3n+NOA/5CeRZ5XrszYZA338Jy5NTgJQdyXH/ybOnacYhRt95YPB6PeW9Na/8ApUWB8Iud1VwAAAAASUVORK5CYII="
+                    alt="Lime Credit Group"
+                    maxW="100%"
+                    maxH="20px"
+                    objectFit="contain"
+                    onError={(e) => {
+                      // @ts-ignore
+                      e.currentTarget.src = "/info.svg";
+                    }}
+                  />
+                </Box>
+
+                <Text fontWeight={sidebarTextStyle.fontWeight} fontSize="sm">
+                  Lime Credit Group
+                </Text>
+              </Stack>
             </Link>
           </SidebarBox>
         )}
