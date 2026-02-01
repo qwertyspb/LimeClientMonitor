@@ -1,6 +1,6 @@
 "use client";
 
-import { Box } from "@chakra-ui/react";
+import { Box, Spinner } from "@chakra-ui/react";
 import { useEffect, useRef, useState } from "react";
 import { DoubleSendPaymentsApiResponse } from "./_interfaces/DoubleSendPaymentsApiResponse";
 import { httpClient } from "@/httpClients/httpClient";
@@ -11,9 +11,9 @@ import {
 
 export default function PaymentsPage() {
   const [doubleSendPayments, setDoubleSendPayments] = useState<
-    DoubleSendPaymentsApiResponse[]
-  >([]);
-
+    DoubleSendPaymentsApiResponse[] | null
+  >(null); // null = данные ещё не пришли
+  const [error, setError] = useState(false); // состояние ошибки
   const fetchedRef = useRef(false);
 
   useEffect(() => {
@@ -24,26 +24,42 @@ export default function PaymentsPage() {
       try {
         const response = await httpClient.get<DoubleSendPaymentsApiResponse[]>(
           ApiPaymentsEndpoint + GetDoubleSendPaymentEndpoint,
-          {
-            params: {
-              AllTimeQuery: true,
-            },
-          },
+          { params: { AllTimeQuery: true } },
         );
         setDoubleSendPayments(response.data);
-      } catch (error) {
-        console.error("Failed to fetch double send payments:", error);
+        setError(false);
+      } catch (err) {
+        console.error("Ошибка получения данных о задвоенных платежах:", err);
+        setDoubleSendPayments(null);
+        setError(true);
       }
     };
 
     fetchDoubleSendPayments();
   }, []);
 
+  let content;
+
+  if (error) {
+    content = "Произошла ошибка";
+  } else if (doubleSendPayments === null) {
+    content = (
+      <Box display="flex" alignItems="center" gap={2}>
+        <Spinner size="sm" />
+        <Box>Обновление...</Box>
+      </Box>
+    );
+  } else if (doubleSendPayments.length === 0) {
+    content = "Нет задвоенных платежей выдачи.";
+  } else {
+    content = doubleSendPayments.map((x) => (
+      <Box key={x.contractNumber}>{x.contractNumber}</Box>
+    ));
+  }
+
   return (
-    <Box>
-      {doubleSendPayments.some((x) => x)
-        ? doubleSendPayments.map((x) => <Box>{x.contractNumber}</Box>)
-        : "Нет задвоенных платежей выдачи."}
+    <Box w="100%" p={4} bgColor="whiteAlpha.200" borderRadius="md">
+      {content}
     </Box>
   );
 }
