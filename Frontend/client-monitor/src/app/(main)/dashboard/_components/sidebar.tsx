@@ -19,7 +19,6 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { SidebarStorageState } from "../_interfaces/sidebarStorageState";
 import { sidebarStorageKey } from "@/constants/design/storage-constants";
 import { useLocalStorage } from "@/components/hooks/useLocalStorage";
-import { useEffect, useState } from "react";
 import { useHydrated } from "@/components/hooks/useHydrated";
 
 export interface SidebarItem {
