@@ -5,8 +5,10 @@ import {
   sidebarHoverOnBgColor,
   sidebarToggleButtonColor,
 } from "@/constants/design/sidebar-design-constants";
+import { sidebarStorageKey } from "@/constants/design/storage-constants";
 import { Button } from "@chakra-ui/react";
 import { PanelLeftCloseIcon, PanelLeftOpenIcon } from "lucide-react";
+import { SidebarStorageState } from "../_interfaces/sidebarStorageState";
 
 export default function SidebarToggleButton({
   open,
@@ -15,6 +17,16 @@ export default function SidebarToggleButton({
   open: boolean;
   setOpen: (open: boolean) => void;
 }) {
+  const onClick: (newState: boolean) => void = (newState) => {
+    const sidebarStorageState: SidebarStorageState = { isOpen: newState };
+    localStorage.setItem(
+      sidebarStorageKey,
+      JSON.stringify(sidebarStorageState),
+    );
+
+    setOpen(newState);
+  };
+
   return (
     <Tooltip content={open ? "Свернуть" : "Развернуть"}>
       <Button
@@ -23,7 +35,7 @@ export default function SidebarToggleButton({
         variant="subtle"
         color={sidebarToggleButtonColor}
         _hover={{ bg: sidebarHoverOnBgColor, color: "white" }}
-        onClick={() => setOpen(!open)}
+        onClick={() => onClick(!open)}
       >
         {open ? (
           <PanelLeftCloseIcon size={sidebarHideIconSize} />

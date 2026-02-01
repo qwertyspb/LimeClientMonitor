@@ -16,7 +16,8 @@ import {
   sidebarTextStyle,
 } from "@/constants/design/sidebar-design-constants";
 import { Tooltip } from "@/components/ui/tooltip";
-import { useState } from "react";
+import { SidebarStorageState } from "../_interfaces/sidebarStorageState";
+import { sidebarStorageKey } from "@/constants/design/storage-constants";
 
 export interface SidebarItem {
   label: string;
@@ -30,7 +31,14 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ items }: SidebarProps) {
-  const { open, setOpen } = useDisclosure({ defaultOpen: true });
+  const sidebarStorageStateString = localStorage.getItem(sidebarStorageKey);
+  const sidebarStorageState: SidebarStorageState = sidebarStorageStateString
+    ? JSON.parse(sidebarStorageStateString)
+    : { isOpen: true };
+
+  const { open, setOpen } = useDisclosure({
+    defaultOpen: sidebarStorageState.isOpen,
+  });
 
   const width = open ? "200px" : "60px";
   const justifyContent = open ? "flex-start" : "center";
@@ -43,7 +51,7 @@ export default function Sidebar({ items }: SidebarProps) {
       borderRight="2px solid"
       borderColor={borderColor}
       bg={sidebarBgColor}
-      transition="width 0.2s"
+      transition="width 0.25s ease"
     >
       <Flex direction="column" h="100%">
         <Stack gap={1} mt={-3} ml={-2}>
