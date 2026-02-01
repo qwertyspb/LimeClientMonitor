@@ -17,6 +17,18 @@ public class Startup(IConfiguration configuration)
 
     public void ConfigureServices(IServiceCollection services)
     {
+        services.AddCors(opt => opt.AddPolicy("AllowFrontend",
+            policy =>
+            {
+                var frontendHost = Configuration.GetConnectionString(AppConstants.FrontendConnectionString)
+                                   ?? throw new InvalidOperationException("Не указан хост для frontend.");
+
+                policy
+                    .WithOrigins(frontendHost)
+                    .AllowAnyHeader()
+                    .AllowAnyMethod();
+            }));
+
         services.AddScoped<HandlerContext>();
 
         services.AddScoped<IUnitOfWorkFactory>(_ =>
@@ -74,7 +86,9 @@ public class Startup(IConfiguration configuration)
         }
 
         app.UseRouting();
-        
+
+        app.UseCors("AllowFrontend");
+
         app.UseStaticFiles();
         app.UseAuthorization();
 
@@ -85,5 +99,6 @@ public class Startup(IConfiguration configuration)
 
             endpoints.MapControllers();
         });
+
     }
 }
