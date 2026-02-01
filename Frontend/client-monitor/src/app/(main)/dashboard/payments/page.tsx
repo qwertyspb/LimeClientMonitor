@@ -1,5 +1,11 @@
 "use client";
 
+import { Box } from "@chakra-ui/react";
+
 export default function PaymentsPage() {
-    return <div>Payments</div>;
+    
+
+    return (<Box>
+        Payments Page 
+    </Box>)
 }
