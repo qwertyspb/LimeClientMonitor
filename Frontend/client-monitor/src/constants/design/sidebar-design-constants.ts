@@ -8,10 +8,11 @@ export const sidebarTextStyle: SidebarTextStyle = {
   fontWeight: "semibold",
 };
 
-export const sidebarOpenIconSize = 15;
+export const sidebarOpenIconSize = 17;
 export const sidebarHideIconSize = 23;
 
 export const sidebarBgColor = "gray.900";
 export const sidebarHoverOnBgColor = "gray.700";
+export const sidebarToggleButtonColor = "gray.500";
 
 export const sidebarBorderRadius = "md";

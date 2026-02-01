@@ -1,7 +1,7 @@
 "use client";
 
 import { borderColor } from "@/constants/design/common-design-constants";
-import { Stack, Box, Link, Text, Flex, Spacer } from "@chakra-ui/react";
+import { Stack, Box, Link, Text, Flex, useDisclosure } from "@chakra-ui/react";
 import { LucideIcon } from "lucide-react";
 import NextLink from "next/link";
 import { SidebarBox } from "./sidebar-box";
@@ -16,6 +16,7 @@ import {
   sidebarTextStyle,
 } from "@/constants/design/sidebar-design-constants";
 import { Tooltip } from "@/components/ui/tooltip";
+import { useState } from "react";
 
 export interface SidebarItem {
   label: string;
@@ -28,9 +29,11 @@ interface SidebarProps {
   collapsed?: boolean;
 }
 
-export default function Sidebar({ items, collapsed = false }: SidebarProps) {
-  const width = collapsed ? "60px" : "200px";
-  const justifyContent = collapsed ? "center" : "flex-start";
+export default function Sidebar({ items }: SidebarProps) {
+  const { open, setOpen } = useDisclosure({ defaultOpen: true });
+
+  const width = open ? "200px" : "60px";
+  const justifyContent = open ? "flex-start" : "center";
 
   return (
     <Box
@@ -47,12 +50,16 @@ export default function Sidebar({ items, collapsed = false }: SidebarProps) {
           {/* Header */}
           <Stack direction="row" align="center">
             <SidebarBox display="flex" width="auto">
-              <HomeLink />
+              {!open ? (
+                <SidebarToggleButton open={open} setOpen={setOpen} />
+              ) : (
+                <HomeLink />
+              )}
             </SidebarBox>
 
-            {!collapsed && (
+            {open && (
               <SidebarBox display="flex" ml="auto">
-                <SidebarToggleButton collapsed={collapsed} />
+                <SidebarToggleButton open={open} setOpen={setOpen} />
               </SidebarBox>
             )}
           </Stack>
@@ -70,7 +77,7 @@ export default function Sidebar({ items, collapsed = false }: SidebarProps) {
                   borderRadius={sidebarBorderRadius}
                   _hover={{ textDecoration: "none", bg: sidebarHoverOnBgColor }}
                 >
-                  {collapsed ? (
+                  {!open ? (
                     <Tooltip content={label}>
                       <Icon size={sidebarHideIconSize} />
                     </Tooltip>
@@ -87,7 +94,7 @@ export default function Sidebar({ items, collapsed = false }: SidebarProps) {
         </Stack>
 
         {/* Footer */}
-        {!collapsed && (
+        {open && (
           <SidebarBox mt="auto">
             <Link
               href="https://www.limecreditgroup.ru/"
