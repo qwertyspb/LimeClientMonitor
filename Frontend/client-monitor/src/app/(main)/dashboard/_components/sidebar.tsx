@@ -1,15 +1,7 @@
 "use client";
 
 import { borderColor } from "@/constants/design/common-design-constants";
-import {
-  Stack,
-  Box,
-  Link,
-  Text,
-  Flex,
-  useDisclosure,
-  Image,
-} from "@chakra-ui/react";
+import { Stack, Box, Link, Text, Flex, Image } from "@chakra-ui/react";
 import { LucideIcon } from "lucide-react";
 import NextLink from "next/link";
 import { SidebarBox } from "./sidebar-box";
@@ -26,6 +18,9 @@ import {
 import { Tooltip } from "@/components/ui/tooltip";
 import { SidebarStorageState } from "../_interfaces/sidebarStorageState";
 import { sidebarStorageKey } from "@/constants/design/storage-constants";
+import { useLocalStorage } from "@/components/hooks/useLocalStorage";
+import { useEffect, useState } from "react";
+import { useHydrated } from "@/components/hooks/useHydrated";
 
 export interface SidebarItem {
   label: string;
@@ -39,17 +34,17 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ items }: SidebarProps) {
-  const sidebarStorageStateString = localStorage.getItem(sidebarStorageKey);
-  const sidebarStorageState: SidebarStorageState = sidebarStorageStateString
-    ? JSON.parse(sidebarStorageStateString)
-    : { isOpen: true };
+  const [sidebarState, setSidebarState] = useLocalStorage<SidebarStorageState>(
+    sidebarStorageKey,
+    { isOpen: true },
+  );
 
-  const { open, setOpen } = useDisclosure({
-    defaultOpen: sidebarStorageState.isOpen,
-  });
+  // Пока не загрузили состояние — ничего не показываем
+  const hydrated = useHydrated();
+  if (!hydrated || sidebarState === null) return null;
 
-  const width = open ? "200px" : "60px";
-  const justifyContent = open ? "flex-start" : "center";
+  const width = sidebarState.isOpen ? "200px" : "60px";
+  const justifyContent = sidebarState.isOpen ? "flex-start" : "center";
 
   return (
     <Box
@@ -66,16 +61,22 @@ export default function Sidebar({ items }: SidebarProps) {
           {/* Header */}
           <Stack direction="row" align="center">
             <SidebarBox display="flex" width="auto">
-              {!open ? (
-                <SidebarToggleButton open={open} setOpen={setOpen} />
+              {!sidebarState.isOpen ? (
+                <SidebarToggleButton
+                  sidebarState={sidebarState}
+                  setSidebarState={setSidebarState}
+                />
               ) : (
                 <HomeLink />
               )}
             </SidebarBox>
 
-            {open && (
+            {sidebarState.isOpen && (
               <SidebarBox display="flex" ml="auto">
-                <SidebarToggleButton open={open} setOpen={setOpen} />
+                <SidebarToggleButton
+                  sidebarState={sidebarState}
+                  setSidebarState={setSidebarState}
+                />
               </SidebarBox>
             )}
           </Stack>
@@ -93,7 +94,7 @@ export default function Sidebar({ items }: SidebarProps) {
                   borderRadius={sidebarBorderRadius}
                   _hover={{ textDecoration: "none", bg: sidebarHoverOnBgColor }}
                 >
-                  {!open ? (
+                  {!sidebarState.isOpen ? (
                     <Tooltip content={label}>
                       <Icon size={sidebarHideIconSize} />
                     </Tooltip>
@@ -110,7 +111,7 @@ export default function Sidebar({ items }: SidebarProps) {
         </Stack>
 
         {/* Footer */}
-        {open && (
+        {sidebarState.isOpen && (
           <SidebarBox mt="auto">
             <Link
               href="https://www.limecreditgroup.ru/"
