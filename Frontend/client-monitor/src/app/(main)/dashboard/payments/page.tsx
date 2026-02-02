@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, Spinner } from "@chakra-ui/react";
+import { Box, Collapsible, Spinner, Stack } from "@chakra-ui/react";
 import { useEffect, useRef, useState } from "react";
 import { DoubleSendPaymentsApiResponse } from "./_interfaces/DoubleSendPaymentsApiResponse";
 import { httpClient } from "@/httpClients/httpClient";
@@ -8,6 +8,7 @@ import {
   ApiPaymentsEndpoint,
   GetDoubleSendPaymentEndpoint,
 } from "@/constants/endpoint-constants";
+import { LuChevronRight } from "react-icons/lu";
 
 export default function PaymentsPage() {
   const [doubleSendPayments, setDoubleSendPayments] = useState<
@@ -41,7 +42,7 @@ export default function PaymentsPage() {
   let content;
 
   if (error) {
-    content = "Произошла ошибка";
+    content = "Не удалось загрузить данные";
   } else if (doubleSendPayments === null) {
     content = (
       <Box display="flex" alignItems="center" gap={2}>
@@ -58,8 +59,35 @@ export default function PaymentsPage() {
   }
 
   return (
-    <Box w="100%" p={4} bgColor="whiteAlpha.200" borderRadius="md">
-      {content}
+    <Box
+      w="100%"
+      p={2}
+      bgColor="gray.600"
+      borderRadius="md"
+      alignContent="center"
+    >
+      <Collapsible.Root defaultOpen>
+        <Collapsible.Trigger display="flex" gap="2" alignItems="center">
+          <Collapsible.Indicator
+            transition="transform 0.2s"
+            _open={{ transform: "rotate(90deg)" }}
+          >
+            <LuChevronRight />
+          </Collapsible.Indicator>
+          Задвоенные платежи выдачи
+        </Collapsible.Trigger>
+        <Collapsible.Content>
+          <Stack
+            padding="4"
+            borderWidth="2px"
+            borderRadius="md"
+            mt="2"
+            borderColor="gray.400"
+          >
+            {content}
+          </Stack>
+        </Collapsible.Content>
+      </Collapsible.Root>
     </Box>
   );
 }
