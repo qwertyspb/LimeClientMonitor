@@ -15,14 +15,9 @@ public class PaymentsController(IMediator mediator, IMapper mapper,
     [HttpGet]
     [Route("[action]")]
     [SwaggerResponse(200, Type = typeof(DoubleSendPaymentsApiResponse[]))]
-    [SwaggerResponse(400)]
     public async Task<IActionResult> GetDoubleSendPayment(
         [FromQuery] DoubleSendPaymentsApiRequest model, CancellationToken token)
     {
-        var period = model.EndDate - model.StartDate;
-        if (period > TimeSpan.FromDays(32))
-            return BadRequest("Максимально допустимый диапазон - 32 дня.");
-
         var request = new DoubleSendPaymentsRequest(ConnectionString)
         {
             StartDate = model.StartDate,
