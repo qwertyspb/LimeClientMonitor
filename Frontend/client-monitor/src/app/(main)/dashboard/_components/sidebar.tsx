@@ -16,10 +16,10 @@ import {
   sidebarTextStyle,
 } from "@/constants/design/sidebar-design-constants";
 import { Tooltip } from "@/components/ui/tooltip";
-import { SidebarStorageState } from "../_interfaces/sidebarStorageState";
+import { SidebarState } from "../_interfaces/sidebarState";
 import { sidebarStorageKey } from "@/constants/design/storage-constants";
-import { useLocalStorage } from "@/components/hooks/useLocalStorage";
-import { useHydrated } from "@/components/hooks/useHydrated";
+import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { useHydrated } from "@/hooks/useHydrated";
 
 export interface SidebarItem {
   label: string;
@@ -33,7 +33,7 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ items }: SidebarProps) {
-  const [sidebarState, setSidebarState] = useLocalStorage<SidebarStorageState>(
+  const [sidebarState, setSidebarState] = useLocalStorage<SidebarState>(
     sidebarStorageKey,
     { isOpen: true },
   );

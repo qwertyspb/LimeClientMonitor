@@ -1,7 +1,7 @@
 "use client";
 
 import NextLink from "next/link";
-import { ROUTE_DASHBOARD_GENERAL } from "@/constants/routes-constants";
+import { ROUTE_DASHBOARD_GENERAL } from "@/constants/page-routes-constants";
 import { Link } from "@chakra-ui/react";
 import { HomeIcon } from "lucide-react";
 import {

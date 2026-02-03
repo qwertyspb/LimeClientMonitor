@@ -7,7 +7,7 @@ import {
   ROUTE_DASHBOARD_APPLICATIONS,
   ROUTE_DASHBOARD_PAYMENTS,
   ROUTE_DASHBOARD_RECEIPTS,
-} from "@/constants/routes-constants";
+} from "@/constants/page-routes-constants";
 import { Box, Theme } from "@chakra-ui/react";
 import {
   FileUserIcon,

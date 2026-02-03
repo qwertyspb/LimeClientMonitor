@@ -7,14 +7,14 @@ import {
 } from "@/constants/design/sidebar-design-constants";
 import { Button } from "@chakra-ui/react";
 import { PanelLeftCloseIcon, PanelLeftOpenIcon } from "lucide-react";
-import { SidebarStorageState } from "../_interfaces/sidebarStorageState";
+import { SidebarState } from "../_interfaces/sidebarState";
 
 export default function SidebarToggleButton({
   sidebarState,
   setSidebarState,
 }: {
-  sidebarState: SidebarStorageState;
-  setSidebarState: (state: SidebarStorageState) => void;
+  sidebarState: SidebarState;
+  setSidebarState: (state: SidebarState) => void;
 }) {
   const onClick: () => void = () => {
     setSidebarState({ ...sidebarState, isOpen: !sidebarState.isOpen });
