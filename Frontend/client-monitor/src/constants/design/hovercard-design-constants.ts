@@ -1,0 +1,1 @@
+export const hoverCardFontFamily: string = "Inter, sans-serif";

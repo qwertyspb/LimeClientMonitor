@@ -1,5 +1,6 @@
-import { Box, HoverCard, Link, Portal } from "@chakra-ui/react";
+import { Box, HoverCard, Portal, Text } from "@chakra-ui/react";
 import { ReactNode } from "react";
+import { hoverCardFontFamily } from "@/constants/design/hovercard-design-constants";
 
 type HoverCardTooltipProps = {
   description: string;
@@ -22,7 +23,9 @@ export const HoverCardTooltip = ({
         <HoverCard.Positioner>
           <HoverCard.Content maxWidth="240px">
             <HoverCard.Arrow />
-            <Box>{description}</Box>
+            <Box>
+              <Text fontFamily={hoverCardFontFamily}>{description}</Text>
+            </Box>
           </HoverCard.Content>
         </HoverCard.Positioner>
       </Portal>
