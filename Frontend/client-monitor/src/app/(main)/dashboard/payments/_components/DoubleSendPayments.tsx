@@ -2,7 +2,11 @@
 
 import { Box, Stack, Text } from "@chakra-ui/react";
 import { useEffect, useRef, useState } from "react";
-import { DoubleSendPaymentsApiResponse } from "../_interfaces/DoubleSendPaymentsApiResponse";
+import {
+  DoubleSendPaymentsApiResponse,
+  DoubleSendPaymentsConverter,
+  DoubleSendPaymentsDataDto,
+} from "../_interfaces/DoubleSendPaymentsApiResponse";
 import { httpClient } from "@/httpClients/httpClient";
 import {
   ApiPaymentsEndpoint,
@@ -12,10 +16,15 @@ import {
   CollapsibleDataSection,
   LoadState,
 } from "../../_components/collapsible-data-section";
+import {
+  CounterpartyType,
+  getCounterpartyTypeLabel,
+} from "@/enums/CounterpartyType";
+import { getPaymentWayTypeLabel, PaymentWayType } from "@/enums/PaymentWayType";
 
 export default function DoubleSendPayments() {
   const [doubleSendPayments, setDoubleSendPayments] = useState<
-    DoubleSendPaymentsApiResponse[] | null
+    DoubleSendPaymentsDataDto[] | null
   >(null); // null = данные ещё не пришли
   const [error, setError] = useState(false); // состояние ошибки
   const fetchedRef = useRef(false);
@@ -39,7 +48,11 @@ export default function DoubleSendPayments() {
             },
           },
         );
-        setDoubleSendPayments(response.data);
+        setDoubleSendPayments(
+          response.data.map((item) =>
+            new DoubleSendPaymentsConverter(item).map(),
+          ),
+        );
         setError(false);
       } catch (err) {
         console.error("Ошибка получения данных о задвоенных платежах:", err);
@@ -103,8 +116,8 @@ export default function DoubleSendPayments() {
                 ? new Date(p.processedOn).toLocaleDateString()
                 : "Не указано"}
             </Text>
-            <Text>{p.paymentWayType}</Text>
-            <Text>{p.counterpartyType}</Text>
+            <Text>{getPaymentWayTypeLabel(p.paymentWayType)}</Text>
+            <Text>{getCounterpartyTypeLabel(p.counterpartyType)}</Text>
           </Box>
         )),
       )}
