@@ -11,7 +11,6 @@ import {
 } from "@chakra-ui/react";
 import { LuChevronRight } from "react-icons/lu";
 import { ReactNode } from "react";
-import { Tooltip } from "@/components/ui/tooltip";
 import { HoverCardTooltip } from "./hover-card-tooltip";
 
 export enum LoadState {
@@ -65,9 +64,8 @@ export function CollapsibleDataSection({
   return (
     <Box
       w="100%"
-      maxW={{ base: "100%", md: "80%" }}
       p={2}
-      bgColor="gray.600"
+      bgColor="gray.700"
       borderRadius="md"
     >
       <Collapsible.Root defaultOpen={defaultOpen}>

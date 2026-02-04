@@ -1,6 +1,6 @@
 "use client";
 
-import { Box } from "@chakra-ui/react";
+import { Box, Stack, Text } from "@chakra-ui/react";
 import { useEffect, useRef, useState } from "react";
 import { DoubleSendPaymentsApiResponse } from "../_interfaces/DoubleSendPaymentsApiResponse";
 import { httpClient } from "@/httpClients/httpClient";
@@ -58,6 +58,9 @@ export default function DoubleSendPayments() {
   else if (doubleSendPayments.length === 0) state = LoadState.Empty;
   else state = LoadState.Success;
 
+  const gridColumns = "180px 220px 180px 140px 140px";
+  const columnGap = "24px";
+
   return (
     <CollapsibleDataSection
       title="Дубли платежей выдачи"
@@ -66,9 +69,45 @@ export default function DoubleSendPayments() {
       emptyText="Нет задвоенных платежей выдачи"
       errorText="Не удалось загрузить данные"
     >
-      {doubleSendPayments?.map((x) => (
-        <Box key={x.contractNumber}>{x.contractNumber}</Box>
-      ))}
+      <Box
+        display="grid"
+        gridTemplateColumns={gridColumns}
+        columnGap={columnGap}
+        fontSize={14}
+        fontWeight="semibold"
+        textAlign="center"
+        mb={2}
+      >
+        <Text>№ договора</Text>
+        <Text>ИД платежа</Text>
+        <Text>Дата проведения</Text>
+        <Text>Канал</Text>
+        <Text>Инициатор</Text>
+      </Box>
+      {doubleSendPayments?.map((item) =>
+        item.payments.map((p) => (
+          <Box
+            key={p.paymentId}
+            display="grid"
+            gridTemplateColumns={gridColumns}
+            columnGap={columnGap}
+            fontSize={14}
+            textAlign="center"
+            alignItems="center"
+            py={1}
+          >
+            <Text>{item.contractNumber}</Text>
+            <Text>{p.paymentId}</Text>
+            <Text>
+              {p.processedOn
+                ? new Date(p.processedOn).toLocaleDateString()
+                : "Не указано"}
+            </Text>
+            <Text>{p.paymentWayType}</Text>
+            <Text>{p.counterpartyType}</Text>
+          </Box>
+        )),
+      )}
     </CollapsibleDataSection>
   );
 }
