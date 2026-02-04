@@ -17,7 +17,7 @@ public class PdnController(IMediator mediator, IMapper mapper,
     [SwaggerResponse(200, Type = typeof(ProductsNotAppliedToApprovalsApiResponse[]))]
     [SwaggerResponse(400)]
     public async Task<IActionResult> GetProductsNotAppliedToApprovals(
-        [FromQuery] FiscalEntitiesWoPrimaryReceiptsApiRequest model, CancellationToken token)
+        [FromQuery] ProductsNotAppliedToApprovalsApiRequest model, CancellationToken token)
     {
         var request = new ProductsNotAppliedToApprovalsRequest(ConnectionString)
         {
@@ -28,5 +28,23 @@ public class PdnController(IMediator mediator, IMapper mapper,
         var result = await mediator.Send(request, token);
 
         return result.Result(mapper.Map<ProductsNotAppliedToApprovalsApiResponse[]>);
+    }
+
+    [HttpGet]
+    [Route("[action]")]
+    [SwaggerResponse(200, Type = typeof(ProductsAppliedToApprovalsWithoutPdnApiResponse[]))]
+    [SwaggerResponse(400)]
+    public async Task<IActionResult> GetProductsAppliedToApprovalsWithoutPdnRequest(
+        [FromQuery] ProductsAppliedToApprovalsWithoutPdnApiRequest model, CancellationToken token)
+    {
+        var request = new ProductsAppliedToApprovalsWithoutPdnRequest(ConnectionString)
+        {
+            StartDate = model.StartDate,
+            EndDate = model.EndDate
+        };
+
+        var result = await mediator.Send(request, token);
+
+        return result.Result(mapper.Map<ProductsAppliedToApprovalsWithoutPdnApiResponse[]>);
     }
 }

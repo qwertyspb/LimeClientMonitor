@@ -18,5 +18,7 @@ public class MappingProfile : Profile
 
         CreateMap<DoubleSendPaymentsResponse, DoubleSendPaymentsApiResponse>();
         CreateMap<DoubleSendPaymentDto, DoubleSendPaymentApiDto>();
+
+        CreateMap<ProductsAppliedToApprovalsWithoutPdnResponse, ProductsAppliedToApprovalsWithoutPdnApiResponse>();
     }
 }
