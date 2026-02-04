@@ -7,7 +7,6 @@ namespace Monitor.Core;
 
 public abstract class QueryHandler<TRequest, TResponse> : IRequestHandler<TRequest, TResponse>, ISetUnitOfWork
     where TRequest : RequestBase<TResponse>
-    where TResponse : Result
 {
     private readonly HandlerContext _context;
     private IUnitOfWork _unitOfWork;

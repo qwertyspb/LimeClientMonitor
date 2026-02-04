@@ -1,6 +1,6 @@
 ﻿using Monitor.Core;
 using Monitor.Domain.Interfaces;
-using Monitor.Domain.Responses;
+using Monitor.Domain.Responses.Payments;
 
 namespace Monitor.Domain.Requests;
 

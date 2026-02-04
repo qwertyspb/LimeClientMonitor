@@ -5,8 +5,8 @@ using Monitor.Data.Pmt;
 using Monitor.Domain.Extensions;
 using Monitor.Domain.Helpers;
 using Monitor.Domain.Requests;
-using Monitor.Domain.Responses;
 using Monitor.Domain.Responses.Dto;
+using Monitor.Domain.Responses.Payments;
 
 namespace Monitor.Domain.Queries;
 
