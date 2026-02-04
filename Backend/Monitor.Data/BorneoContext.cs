@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Monitor.Data.App;
+using Monitor.Data.CR;
 using Monitor.Data.Ofr;
 using Monitor.Data.Pmt;
 using Monitor.Data.Prd;
@@ -317,6 +318,96 @@ public class BorneoContext : DbContext
                 .HasForeignKey(d => d.ProductId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Prd.OperationLog_Prd.Product_Product_Id");
+        });
+
+        modelBuilder.Entity<PdnInfoRequest>(entity =>
+        {
+            entity.ToTable("PdnInfoRequest", "CR");
+
+            entity.HasIndex(e => new { e.ProductId, e.IsActual }, "IX_PdnInfoRequest_ProductId_IsActual")
+                .IsUnique()
+                .HasFilter("([IsActual]=(1))");
+
+            entity.HasIndex(e => e.ProductId, "IX_cr_PdnInfoRequest");
+
+            entity.Property(e => e.IsActual).HasDefaultValue(true);
+            entity.Property(e => e.Timestamp)
+                .IsRequired()
+                .IsRowVersion()
+                .IsConcurrencyToken();
+        });
+
+        modelBuilder.Entity<PdnInfo>(entity =>
+        {
+            entity.ToTable("PdnInfo", "CR");
+
+            entity.HasIndex(e => e.RequestId, "IX_RequestId_Inc_Pdn");
+
+            entity.Property(e => e.ClientBurdenAvgIncomeDb)
+                .HasColumnType("decimal(28, 8)")
+                .HasColumnName("ClientBurden_AvgIncomeDb");
+            entity.Property(e => e.ClientBurdenAvgIncomeNbk)
+                .HasColumnType("decimal(28, 8)")
+                .HasColumnName("ClientBurden_AvgIncomeNbk");
+            entity.Property(e => e.ClientBurdenAvgIncomeSource).HasColumnName("ClientBurden_AvgIncomeSource");
+            entity.Property(e => e.ClientBurdenAvgPaymentEqu)
+                .HasColumnType("decimal(28, 8)")
+                .HasColumnName("ClientBurden_AvgPaymentEqu");
+            entity.Property(e => e.ClientBurdenAvgPaymentFrontend).HasColumnName("ClientBurden_AvgPaymentFrontend");
+            entity.Property(e => e.ClientBurdenAvgPaymentNbk)
+                .HasColumnType("decimal(28, 8)")
+                .HasColumnName("ClientBurden_AvgPaymentNbk");
+            entity.Property(e => e.ClientBurdenAvgPaymentNewLoan)
+                .HasColumnType("decimal(28, 8)")
+                .HasColumnName("ClientBurden_AvgPaymentNewLoan");
+            entity.Property(e => e.ClientBurdenAvgPaymentOw)
+                .HasColumnType("decimal(18, 2)")
+                .HasColumnName("ClientBurden_AvgPaymentOw");
+            entity.Property(e => e.ClientBurdenAvgPaymentSource).HasColumnName("ClientBurden_AvgPaymentSource");
+            entity.Property(e => e.ClientBurdenClientIncome)
+                .HasColumnType("decimal(18, 2)")
+                .HasColumnName("ClientBurden_ClientIncome");
+            entity.Property(e => e.ClientBurdenClientIncomeEqu)
+                .HasColumnType("decimal(28, 8)")
+                .HasColumnName("ClientBurden_ClientIncomeEqu");
+            entity.Property(e => e.ClientBurdenFullClientIncome)
+                .HasColumnType("decimal(28, 8)")
+                .HasColumnName("ClientBurden_FullClientIncome");
+            entity.Property(e => e.ClientBurdenHeadHunterIncome)
+                .HasColumnType("decimal(18, 2)")
+                .HasColumnName("ClientBurden_HeadHunterIncome");
+            entity.Property(e => e.ClientBurdenHeadHunterWithExtraIncome)
+                .HasColumnType("decimal(18, 2)")
+                .HasColumnName("ClientBurden_HeadHunterWithExtraIncome");
+            entity.Property(e => e.ClientBurdenIncomeInfoFromCb).HasColumnName("ClientBurden_IncomeInfoFromCb");
+            entity.Property(e => e.ClientBurdenIncomeSourceFromCb).HasColumnName("ClientBurden_IncomeSourceFromCb");
+            entity.Property(e => e.ClientBurdenKoIncome)
+                .HasColumnType("decimal(18, 2)")
+                .HasColumnName("ClientBurden_KoIncome");
+            entity.Property(e => e.ClientBurdenMtsIncome)
+                .HasColumnType("decimal(18, 2)")
+                .HasColumnName("ClientBurden_MtsIncome");
+            entity.Property(e => e.ClientBurdenScbModelIncome)
+                .HasColumnType("decimal(18, 2)")
+                .HasColumnName("ClientBurden_ScbModelIncome");
+            entity.Property(e => e.ClientBurdenSumPayment)
+                .HasColumnType("decimal(28, 8)")
+                .HasColumnName("ClientBurden_SumPayment");
+            entity.Property(e => e.ClientBurdenUsedIncomeAmount)
+                .HasColumnType("decimal(28, 8)")
+                .HasColumnName("ClientBurden_UsedIncomeAmount");
+            entity.Property(e => e.ClientBurdenVersion).HasColumnName("ClientBurden_Version");
+            entity.Property(e => e.ClientBurdenVkIncome)
+                .HasColumnType("decimal(18, 2)")
+                .HasColumnName("ClientBurden_VkIncome");
+            entity.Property(e => e.LoadCalculationFact).HasDefaultValue(1);
+            entity.Property(e => e.Pdn).HasColumnType("decimal(18, 8)");
+            entity.Property(e => e.PdnExternal).HasColumnType("decimal(18, 8)");
+            entity.Property(e => e.PdnInternal).HasColumnType("decimal(18, 8)");
+            entity.Property(e => e.Timestamp)
+                .IsRequired()
+                .IsRowVersion()
+                .IsConcurrencyToken();
         });
 
         modelBuilder.HasSequence("AdditionalContractNumberCounter", "Doc").StartsAt(8000000L);
