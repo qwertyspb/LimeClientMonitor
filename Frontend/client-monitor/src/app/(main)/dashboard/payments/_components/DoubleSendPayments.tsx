@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, Stack, Text } from "@chakra-ui/react";
+import { Box, Text } from "@chakra-ui/react";
 import { useEffect, useRef, useState } from "react";
 import {
   DoubleSendPaymentsApiResponse,
@@ -16,10 +16,7 @@ import {
   CollapsibleDataSection,
   LoadState,
 } from "../../_components/collapsible-data-section";
-import {
-  CounterpartyType,
-  getCounterpartyTypeLabel,
-} from "@/enums/CounterpartyType";
+import { getCounterpartyTypeLabel } from "@/enums/CounterpartyType";
 import { getPaymentWayTypeLabel, PaymentWayType } from "@/enums/PaymentWayType";
 
 export default function DoubleSendPayments() {
@@ -71,8 +68,19 @@ export default function DoubleSendPayments() {
   else if (doubleSendPayments.length === 0) state = LoadState.Empty;
   else state = LoadState.Success;
 
-  const gridColumns = "180px 220px 180px 140px 140px";
+  const outerGrid = "180px 1fr";
+  const innerGrid = "220px 180px 140px 140px";
   const columnGap = "24px";
+
+  const paymentRowHeight = 32;
+  const visiblePayments = 2;
+
+  const paymentsBlockMaxHeight = paymentRowHeight * visiblePayments + 16; // padding
+
+  const contractBlockHeight = 200;
+  const visibleContracts = 3;
+
+  const contractsContainerMaxHeight = contractBlockHeight * visibleContracts;
 
   return (
     <CollapsibleDataSection
@@ -84,7 +92,7 @@ export default function DoubleSendPayments() {
     >
       <Box
         display="grid"
-        gridTemplateColumns={gridColumns}
+        gridTemplateColumns={outerGrid}
         columnGap={columnGap}
         fontSize={14}
         fontWeight="semibold"
@@ -92,35 +100,71 @@ export default function DoubleSendPayments() {
         mb={2}
       >
         <Text>№ договора</Text>
-        <Text>ИД платежа</Text>
-        <Text>Дата проведения</Text>
-        <Text>Канал</Text>
-        <Text>Инициатор</Text>
+
+        <Box
+          display="grid"
+          gridTemplateColumns={innerGrid}
+          columnGap={columnGap}
+        >
+          {["ID платежа", "Дата", "Канал", "Инициатор"].map((h) => (
+            <Text ml={3}>{h}</Text>
+          ))}
+        </Box>
       </Box>
-      {doubleSendPayments?.map((item) =>
-        item.payments.map((p) => (
+      <Box maxH={`${contractsContainerMaxHeight}px`} overflowY="auto">
+        {doubleSendPayments?.map((item) => (
           <Box
-            key={p.paymentId}
+            key={item.contractNumber}
             display="grid"
-            gridTemplateColumns={gridColumns}
+            gridTemplateColumns={outerGrid}
             columnGap={columnGap}
-            fontSize={14}
-            textAlign="center"
-            alignItems="center"
-            py={1}
+            alignItems="stretch"
+            mb={3}
           >
-            <Text>{item.contractNumber}</Text>
-            <Text>{p.paymentId}</Text>
-            <Text>
-              {p.processedOn
-                ? new Date(p.processedOn).toLocaleDateString()
-                : "Не указано"}
-            </Text>
-            <Text>{getPaymentWayTypeLabel(p.paymentWayType)}</Text>
-            <Text>{getCounterpartyTypeLabel(p.counterpartyType)}</Text>
+            {/* Contract number */}
+            <Box display="flex" alignItems="center" justifyContent="center">
+              <Text fontSize={14} fontWeight="semibold" textAlign="center">
+                {item.contractNumber}
+              </Text>
+            </Box>
+
+            {/* Payments block */}
+            <Box
+              border="1px solid"
+              borderColor="gray.500"
+              borderRadius="md"
+              maxH={`${paymentsBlockMaxHeight}px`}
+              overflowY={
+                item.payments.length > visiblePayments ? "auto" : "hidden"
+              }
+              p={2}
+            >
+              {item.payments.map((p) => (
+                <Box
+                  key={p.paymentId}
+                  display="grid"
+                  gridTemplateColumns={innerGrid}
+                  columnGap={columnGap}
+                  fontSize={14}
+                  textAlign="center"
+                  alignItems="center"
+                  height={`${paymentRowHeight}px`}
+                  borderBottom="1px solid"
+                  borderColor="gray.600"
+                  _last={{ borderBottom: "none" }}
+                >
+                  <Text>{p.paymentId}</Text>
+                  <Text>
+                    {p.processedOn ? p.processedOn.toLocaleDateString() : "—"}
+                  </Text>
+                  <Text>{getPaymentWayTypeLabel(p.paymentWayType)}</Text>
+                  <Text>{getCounterpartyTypeLabel(p.counterpartyType)}</Text>
+                </Box>
+              ))}
+            </Box>
           </Box>
-        )),
-      )}
+        ))}
+      </Box>
     </CollapsibleDataSection>
   );
 }
