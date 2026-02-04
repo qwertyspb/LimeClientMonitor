@@ -3,13 +3,13 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Monitor.API.Extensions;
 using Monitor.API.Models;
-using Monitor.Domain.Requests;
+using Monitor.Domain.Requests.Pdn;
 using Swashbuckle.AspNetCore.Annotations;
 
 namespace Monitor.API.Controllers;
 
 [Route("[controller]")]
-public class ApplicationsController(IMediator mediator, IMapper mapper, 
+public class PdnController(IMediator mediator, IMapper mapper, 
     IConfiguration config) : MonitorBaseController(config)
 {
     [HttpGet]
