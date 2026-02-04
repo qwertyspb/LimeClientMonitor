@@ -16,12 +16,25 @@ public class DoubleSendPaymentsQuery(HandlerContext context)
     protected override async Task<Result<DoubleSendPaymentsResponse[]>> Invoke(DoubleSendPaymentsRequest request,
         CancellationToken token)
     {
+        var payments = Query<Payment>().Where(x =>
+            x.PaymentType == (int)PaymentType.Credit &&
+            PaymentHelper.SuccessfulStatuses.Contains((PaymentStatus)x.PaymentStatus));
+
+        var duplicatedPaymentContractNumbersQuery =
+            from payment in payments
+            group payment by payment.ContractNumber
+            into grp
+            where grp.Count() > 1
+                  && grp.Any(x =>
+                      x.ProcessedOn >= request.StartDate &&
+                      x.ProcessedOn <= request.EndDate)
+            select grp.Key;
+
         var query =
-            from payment in Query<Payment>()
+            from duplicate in duplicatedPaymentContractNumbersQuery
+            join payment in payments on duplicate equals payment.ContractNumber
             join pw in Query<PaymentWay>() on payment.PaymentWayId equals pw.Id
             join r in Query<Route>() on pw.RouteId equals r.Id
-            where payment.PaymentType == (int)PaymentType.Credit &&
-                  PaymentHelper.SuccessfulStatuses.Contains((PaymentStatus)payment.PaymentStatus)
             select new
             {
                 PaymentId = payment.Id,
@@ -33,18 +46,17 @@ public class DoubleSendPaymentsQuery(HandlerContext context)
 
         var result = (await query.ToArrayAsync(token))
             .GroupBy(x => x.ContractNumber)
-            .Where(grp =>
-                grp.Count() > 1 && grp.Any(x => x.ProcessedOn >= request.StartDate && x.ProcessedOn <= request.EndDate))
             .Select(grp => new DoubleSendPaymentsResponse
             {
                 ContractNumber = grp.Key,
-                Payments = grp.Select(x => new DoubleSendPaymentDto
-                {
-                    PaymentId = x.PaymentId,
-                    CounterpartyType = x.CounterpartyType.ToType<CounterpartyType>(),
-                    PaymentWayType = x.Way.ToType<PaymentWayType>(),
-                    ProcessedOn = x.ProcessedOn
-                }).ToArray()
+                Payments = grp.Select(x =>
+                    new DoubleSendPaymentDto
+                    {
+                        PaymentId = x.PaymentId,
+                        CounterpartyType = x.CounterpartyType.ToType<CounterpartyType>(),
+                        PaymentWayType = x.Way.ToType<PaymentWayType>(),
+                        ProcessedOn = x.ProcessedOn
+                    }).ToArray()
             })
             .ToArray();
 
