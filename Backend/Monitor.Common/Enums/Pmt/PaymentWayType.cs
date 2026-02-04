@@ -33,7 +33,7 @@ public enum PaymentWayType
     Contact = 5,
 
     /// <summary>
-    /// 
+    /// Cyberplat
     /// </summary>
     Cyberplat = 6,
 

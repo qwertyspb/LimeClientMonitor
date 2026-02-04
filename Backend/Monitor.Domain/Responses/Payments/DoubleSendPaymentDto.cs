@@ -1,6 +1,6 @@
 ﻿using Monitor.Common.Enums.Pmt;
 
-namespace Monitor.Domain.Responses.Dto;
+namespace Monitor.Domain.Responses.Payments;
 
 public class DoubleSendPaymentDto
 {

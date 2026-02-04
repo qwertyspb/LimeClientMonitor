@@ -1,6 +1,4 @@
-﻿using Monitor.Domain.Responses.Dto;
-
-namespace Monitor.Domain.Responses;
+﻿namespace Monitor.Domain.Responses.Payments;
 
 public class DoubleSendPaymentsResponse
 {

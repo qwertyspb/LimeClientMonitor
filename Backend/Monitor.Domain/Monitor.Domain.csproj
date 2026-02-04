@@ -16,8 +16,4 @@
     <ProjectReference Include="..\Monitor.Data\Monitor.Data.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Helpers\" />
-  </ItemGroup>
-
 </Project>
