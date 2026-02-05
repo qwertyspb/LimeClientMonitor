@@ -146,15 +146,25 @@ export function CollapsibleDataSection({
         </Flex>
 
         <Collapsible.Content>
-          <Stack
-            padding="4"
-            borderWidth="2px"
-            borderRadius="md"
-            mt="2"
-            borderColor="gray.400"
+          <Box
+            w="100%"
+            overflowX="auto"
+            overflowY="hidden"
+            maxWidth="100vw"
+            paddingBottom="2"
           >
-            {content}
-          </Stack>
+            <Box minWidth="max-content">
+              <Stack
+                padding="4"
+                borderWidth="2px"
+                borderRadius="md"
+                mt="2"
+                borderColor="gray.400"
+              >
+                {content}
+              </Stack>
+            </Box>
+          </Box>
         </Collapsible.Content>
       </Collapsible.Root>
     </Box>
