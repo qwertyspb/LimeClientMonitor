@@ -8,7 +8,7 @@ export function GroupedCells<T>({
   maxVisibleRows,
   columnGap,
 }: GroupedCellsProps<T>) {
-  const maxHeight = rowHeight * maxVisibleRows + 16;
+  const maxHeight = rowHeight * maxVisibleRows + 25;
 
   return (
     <Box

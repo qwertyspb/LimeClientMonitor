@@ -22,6 +22,7 @@ import { DataGridHeader } from "../../_components/data-grid-header";
 import { GridColumn } from "../../_interfaces/gridColumn";
 import { GroupColumn } from "../../_interfaces/groupColumn";
 import { DataGridRow } from "../../_components/data-grid-row";
+import { DataGridBox } from "../../_components/data-grid-box";
 
 export default function DoubleSendPayments() {
   const [doubleSendPayments, setDoubleSendPayments] = useState<
@@ -75,9 +76,6 @@ export default function DoubleSendPayments() {
   const outerGrid = "180px 1fr";
   const columnGap = "24px";
   const paymentRowHeight = 32;
-  const contractBlockHeight = 200;
-  const visibleContracts = 3;
-  const contractsContainerMaxHeight = contractBlockHeight * visibleContracts;
 
   const loneHeaders: GridColumn[] = [
     {
@@ -150,7 +148,7 @@ export default function DoubleSendPayments() {
         groupHeaders={groupHeaders}
         columnGap={columnGap}
       />
-      <Box maxH={`${contractsContainerMaxHeight}px`} overflowY="auto">
+      <DataGridBox>
         {doubleSendPayments?.map((item) => (
           <DataGridRow
             key={item.contractNumber}
@@ -163,7 +161,7 @@ export default function DoubleSendPayments() {
             visibleRows={2}
           />
         ))}
-      </Box>
+      </DataGridBox>
     </CollapsibleDataSection>
   );
 }
