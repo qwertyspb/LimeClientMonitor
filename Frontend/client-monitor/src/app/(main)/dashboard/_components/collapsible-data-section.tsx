@@ -33,7 +33,7 @@ interface CollapsibleDataSectionProps {
   tooltipText?: string;
   emptyText?: string;
   errorText?: string;
-  refresh: () => void;
+  onRefresh: () => void;
   sectionState: CollapsibleSectionState;
   setSectionState: (state: CollapsibleSectionState) => void;
 }
@@ -43,7 +43,7 @@ export function CollapsibleDataSection({
   dataLoadState,
   children,
   tooltipText,
-  refresh,
+  onRefresh,
   sectionState,
   setSectionState,
   emptyText = "Нет данных",
@@ -137,7 +137,7 @@ export function CollapsibleDataSection({
                 _active={{
                   bg: "gray.500",
                 }}
-                onClick={() => refresh()}
+                onClick={onRefresh}
               >
                 <RefreshCcw />
               </IconButton>
