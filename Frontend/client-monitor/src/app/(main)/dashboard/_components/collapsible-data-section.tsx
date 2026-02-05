@@ -16,7 +16,7 @@ import { ReactNode } from "react";
 import { CollapsibleSectionState } from "../_interfaces/collapsibleSectionState";
 import { COLLAPSIBLE_SECTION_STORAGE_KEY } from "@/constants/design/storage-constants";
 import { useSessionStorage } from "@/hooks/useSessionStorage";
-import { Info, RefreshCcw } from "lucide-react";
+import { CalendarSearch, Info, RefreshCcw } from "lucide-react";
 import { Tooltip } from "@/components/ui/tooltip";
 
 export enum DataLoadState {
@@ -119,14 +119,41 @@ export function CollapsibleDataSection({
 
           {sectionState.isOpen && (
             <Tooltip
+              content="Указать даты"
+              openDelay={600}
+              positioning={{ placement: "bottom" }}
+            >
+              <IconButton
+                size="2xl"
+                aria-label="Указать даты"
+                variant="ghost"
+                color="gray.300"
+                mt="2px"
+                mr={3}
+                _hover={{
+                  color: "white",
+                  bg: "gray.600",
+                }}
+                _active={{
+                  bg: "gray.500",
+                }}
+                // onClick={}
+              >
+                <CalendarSearch />
+              </IconButton>
+            </Tooltip>
+          )}
+
+          {sectionState.isOpen && (
+            <Tooltip
               content="Обновить"
               openDelay={1000}
-              positioning={{ placement: "left" }}
+              positioning={{ placement: "bottom" }}
             >
               <IconButton
                 aria-label="Обновить"
                 variant="ghost"
-                size="sm"
+                size="2xl"
                 color="gray.300"
                 mt="2px"
                 mr={3}
