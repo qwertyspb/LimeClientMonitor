@@ -14,7 +14,7 @@ import {
 } from "@/constants/endpoint-constants";
 import {
   CollapsibleDataSection,
-  LoadState,
+  DataLoadState,
 } from "../../_components/collapsible-data-section";
 import { getCounterpartyTypeLabel } from "@/enums/CounterpartyType";
 import { getPaymentWayTypeLabel } from "@/enums/PaymentWayType";
@@ -101,10 +101,15 @@ export default function DoubleSendPayments() {
     DoubleSendPaymentsDataDto[] | null
   >(null); // null = данные ещё не пришли
 
+  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(false); // состояние ошибки
 
   //#region Загрузка данных
   const fetchData = async (isForced: boolean) => {
+    if (isLoading) return;
+
+    setIsLoading(true);
+
     const endDate = new Date("2025-12-31");
     const fromDate = new Date(endDate);
     fromDate.setDate(endDate.getDate() - 30);
@@ -121,7 +126,7 @@ export default function DoubleSendPayments() {
         },
       );
 
-      await new Promise((res) => setTimeout(res, 2000));
+      // await new Promise((res) => setTimeout(res, 2000));
 
       setDoubleSendPayments(
         response.data.map((item) =>
@@ -133,6 +138,8 @@ export default function DoubleSendPayments() {
       console.error("Ошибка получения данных о задвоенных платежах:", err);
       setDoubleSendPayments(null);
       setError(true);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -154,20 +161,18 @@ export default function DoubleSendPayments() {
 
   // #endregion
 
-  // ------------------------
   // Определение состояния загрузки
-  // ------------------------
-  let state: LoadState;
-  if (error) state = LoadState.Error;
-  else if (doubleSendPayments === null) state = LoadState.Loading;
-  else if (doubleSendPayments.length === 0) state = LoadState.Empty;
-  else state = LoadState.Success;
+  let dataLoadState: DataLoadState;
+  if (error) dataLoadState = DataLoadState.Error;
+  else if (isLoading) dataLoadState = DataLoadState.Loading;
+  else if (doubleSendPayments?.length === 0) dataLoadState = DataLoadState.Empty;
+  else dataLoadState = DataLoadState.Success;
 
   // #region Рендер
   return (
     <CollapsibleDataSection
       title="Дубли платежей выдачи"
-      state={state}
+      dataLoadState={dataLoadState}
       tooltipText="Успешные платежи выдачи средств, проведенные дважды по одному номеру договора"
       emptyText="Нет задвоенных платежей выдачи"
       errorText="Не удалось загрузить данные"

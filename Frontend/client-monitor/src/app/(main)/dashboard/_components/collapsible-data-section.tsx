@@ -19,7 +19,7 @@ import { useSessionStorage } from "@/hooks/useSessionStorage";
 import { Info, RefreshCcw } from "lucide-react";
 import { Tooltip } from "@/components/ui/tooltip";
 
-export enum LoadState {
+export enum DataLoadState {
   Loading = "loading",
   Error = "error",
   Empty = "empty",
@@ -28,7 +28,7 @@ export enum LoadState {
 
 interface CollapsibleDataSectionProps {
   title: string;
-  state: LoadState;
+  dataLoadState: DataLoadState;
   children?: ReactNode;
   tooltipText?: string;
   emptyText?: string;
@@ -40,7 +40,7 @@ interface CollapsibleDataSectionProps {
 
 export function CollapsibleDataSection({
   title,
-  state,
+  dataLoadState,
   children,
   tooltipText,
   refresh,
@@ -51,7 +51,7 @@ export function CollapsibleDataSection({
 }: CollapsibleDataSectionProps) {
   let content: ReactNode;
 
-  switch (state) {
+  switch (dataLoadState) {
     case "loading":
       content = (
         <Box display="flex" alignItems="center" gap={2}>
