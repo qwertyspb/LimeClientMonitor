@@ -1,0 +1,174 @@
+"use client";
+
+import { Box, Text } from "@chakra-ui/react";
+import { useEffect, useRef, useState } from "react";
+import {
+  DoubleSendPaymentsApiResponse,
+  DoubleSendPaymentsConverter,
+  DoubleSendPaymentsDataDto,
+} from "../_interfaces/DoubleSendPaymentsApiResponse";
+import { httpClient } from "@/httpClients/httpClient";
+import {
+  ApiPaymentsEndpoint,
+  GetDoubleSendPaymentEndpoint,
+} from "@/constants/endpoint-constants";
+import {
+  CollapsibleDataSection,
+  LoadState,
+} from "../../_components/collapsible-data-section";
+import { getCounterpartyTypeLabel } from "@/enums/CounterpartyType";
+import { getPaymentWayTypeLabel } from "@/enums/PaymentWayType";
+import { DataGridHeader } from "../../_components/data-grid-header";
+import { GridColumn } from "../../_interfaces/gridColumn";
+import { GroupColumn } from "../../_interfaces/groupColumn";
+import { DataGridRow } from "../../_components/data-grid-row";
+import { DataGridBox } from "../../_components/data-grid-box";
+
+// #region Константы отображения
+const OUTER_GRID = "180px 1fr";
+const COLUMN_GAP = "24px";
+const PAYMENT_ROW_HEIGHT = 32;
+
+const LONE_HEADERS: GridColumn[] = [
+  { key: "contract", title: "№ договора", width: "180px" },
+];
+
+const GROUP_HEADERS: GridColumn[] = [
+  {
+    key: "paymentId",
+    title: "ID платежа",
+    width: "240px",
+  },
+  {
+    key: "date",
+    title: "Дата",
+    width: "150px",
+  },
+  {
+    key: "way",
+    title: "Канал",
+    width: "170px",
+  },
+  {
+    key: "counterparty",
+    title: "Инициатор",
+    width: "120px",
+  },
+];
+
+const GROUP_COLUMNS: GroupColumn[] = [
+  {
+    key: "paymentId",
+    title: "ID платежа",
+    width: "230px",
+    render: (p) => p.paymentId,
+  },
+  {
+    key: "date",
+    title: "Дата",
+    width: "160px",
+    render: (p) => (p.processedOn ? p.processedOn.toLocaleDateString() : "—"),
+  },
+  {
+    key: "way",
+    title: "Канал",
+    width: "160px",
+    render: (p) => getPaymentWayTypeLabel(p.paymentWayType),
+  },
+  {
+    key: "counterparty",
+    title: "Инициатор",
+    width: "120px",
+    render: (p) => getCounterpartyTypeLabel(p.counterpartyType),
+  },
+];
+
+// #endregion
+
+export default function DoubleSendPayments() {
+  const [doubleSendPayments, setDoubleSendPayments] = useState<
+    DoubleSendPaymentsDataDto[] | null
+  >(null); // null = данные ещё не пришли
+  const [error, setError] = useState(false); // состояние ошибки
+  const fetchedRef = useRef(false);
+
+  //#region Загрузка данных
+  useEffect(() => {
+    const fetchData = async () => {
+      if (fetchedRef.current) return;
+      fetchedRef.current = true;
+
+      const endDate = new Date("2025-12-31");
+      const fromDate = new Date(endDate);
+      fromDate.setDate(endDate.getDate() - 30);
+
+      try {
+        const response = await httpClient.get<DoubleSendPaymentsApiResponse[]>(
+          ApiPaymentsEndpoint + GetDoubleSendPaymentEndpoint,
+          {
+            params: {
+              StartDate: fromDate.toISOString(),
+              EndDate: endDate.toISOString(),
+            },
+          },
+        );
+        setDoubleSendPayments(
+          response.data.map((item) =>
+            new DoubleSendPaymentsConverter(item).map(),
+          ),
+        );
+        setError(false);
+      } catch (err) {
+        console.error("Ошибка получения данных о задвоенных платежах:", err);
+        setDoubleSendPayments(null);
+        setError(true);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  // #endregion
+
+  // ------------------------
+  // Определение состояния загрузки
+  // ------------------------
+  let state: LoadState;
+  if (error) state = LoadState.Error;
+  else if (doubleSendPayments === null) state = LoadState.Loading;
+  else if (doubleSendPayments.length === 0) state = LoadState.Empty;
+  else state = LoadState.Success;
+
+  // #region Рендер
+  return (
+    <CollapsibleDataSection
+      id="DoubleSendPayments"
+      title="Дубли платежей выдачи"
+      state={state}
+      tooltipText="Успешные платежи выдачи средств, проведенные дважды по одному номеру договора"
+      emptyText="Нет задвоенных платежей выдачи"
+      errorText="Не удалось загрузить данные"
+    >
+      <DataGridHeader
+        loneHeaders={LONE_HEADERS}
+        groupHeaders={GROUP_HEADERS}
+        columnGap={COLUMN_GAP}
+      />
+      <DataGridBox>
+        {doubleSendPayments?.map((item) => (
+          <DataGridRow
+            key={item.contractNumber}
+            loneValue={<Text>{item.contractNumber}</Text>}
+            groupItems={item.payments}
+            groupColumns={GROUP_COLUMNS}
+            outerGrid={OUTER_GRID}
+            columnGap={COLUMN_GAP}
+            rowHeight={PAYMENT_ROW_HEIGHT}
+            visibleRows={2}
+          />
+        ))}
+      </DataGridBox>
+    </CollapsibleDataSection>
+  );
+  // #endregion
+}
