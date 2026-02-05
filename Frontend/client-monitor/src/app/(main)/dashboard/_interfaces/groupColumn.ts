@@ -1,8 +1,6 @@
 import { ReactNode } from "react";
+import { GridColumn } from "./gridColumn";
 
-export interface GroupColumn {
-  key: string;
-  title: string;
-  width: string;
+export interface GroupColumn extends GridColumn {
   render: (item: any) => ReactNode;
 }

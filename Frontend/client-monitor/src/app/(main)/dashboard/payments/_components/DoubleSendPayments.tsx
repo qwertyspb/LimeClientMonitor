@@ -17,10 +17,11 @@ import {
   LoadState,
 } from "../../_components/collapsible-data-section";
 import { getCounterpartyTypeLabel } from "@/enums/CounterpartyType";
-import { getPaymentWayTypeLabel, PaymentWayType } from "@/enums/PaymentWayType";
+import { getPaymentWayTypeLabel } from "@/enums/PaymentWayType";
 import { DataGridHeader } from "../../_components/data-grid-header";
 import { GridColumn } from "../../_interfaces/gridColumn";
 import { GroupColumn } from "../../_interfaces/groupColumn";
+import { DataGridRow } from "../../_components/data-grid-row";
 
 export default function DoubleSendPayments() {
   const [doubleSendPayments, setDoubleSendPayments] = useState<
@@ -72,17 +73,10 @@ export default function DoubleSendPayments() {
   else state = LoadState.Success;
 
   const outerGrid = "180px 1fr";
-  const innerGrid = "220px 180px 140px 140px";
   const columnGap = "24px";
-
   const paymentRowHeight = 32;
-  const visiblePayments = 2;
-
-  const paymentsBlockMaxHeight = paymentRowHeight * visiblePayments + 16; // padding
-
   const contractBlockHeight = 200;
   const visibleContracts = 3;
-
   const contractsContainerMaxHeight = contractBlockHeight * visibleContracts;
 
   const loneHeaders: GridColumn[] = [
@@ -93,23 +87,46 @@ export default function DoubleSendPayments() {
     },
   ];
 
-  const groupHeaders: GroupColumn[] = [
+  const groupHeaders: GridColumn[] = [
     {
       key: "paymentId",
       title: "ID платежа",
       width: "240px",
-      render: (p) => p.paymentId,
     },
     {
       key: "date",
       title: "Дата",
       width: "150px",
-      render: (p) => (p.processedOn ? p.processedOn.toLocaleDateString() : "—"),
     },
     {
       key: "way",
       title: "Канал",
       width: "170px",
+    },
+    {
+      key: "counterparty",
+      title: "Инициатор",
+      width: "120px",
+    },
+  ];
+
+  const groupColumns: GroupColumn[] = [
+    {
+      key: "paymentId",
+      title: "ID платежа",
+      width: "230px",
+      render: (p) => p.paymentId,
+    },
+    {
+      key: "date",
+      title: "Дата",
+      width: "160px",
+      render: (p) => (p.processedOn ? p.processedOn.toLocaleDateString() : "—"),
+    },
+    {
+      key: "way",
+      title: "Канал",
+      width: "160px",
       render: (p) => getPaymentWayTypeLabel(p.paymentWayType),
     },
     {
@@ -135,56 +152,16 @@ export default function DoubleSendPayments() {
       />
       <Box maxH={`${contractsContainerMaxHeight}px`} overflowY="auto">
         {doubleSendPayments?.map((item) => (
-          <Box
+          <DataGridRow
             key={item.contractNumber}
-            display="grid"
-            gridTemplateColumns={outerGrid}
+            loneValue={<Text>{item.contractNumber}</Text>}
+            groupItems={item.payments}
+            groupColumns={groupColumns}
+            outerGrid={outerGrid}
             columnGap={columnGap}
-            alignItems="stretch"
-            mb={3}
-          >
-            {/* Contract number */}
-            <Box display="flex" alignItems="center" justifyContent="center">
-              <Text fontSize={14} textAlign="center">
-                {item.contractNumber}
-              </Text>
-            </Box>
-
-            {/* Payments block */}
-            <Box
-              border="1px solid"
-              borderColor="gray.500"
-              borderRadius="md"
-              maxH={`${paymentsBlockMaxHeight}px`}
-              overflowY={
-                item.payments.length > visiblePayments ? "auto" : "hidden"
-              }
-              p={2}
-            >
-              {item.payments.map((p) => (
-                <Box
-                  key={p.paymentId}
-                  display="grid"
-                  gridTemplateColumns={innerGrid}
-                  columnGap={columnGap}
-                  fontSize={14}
-                  textAlign="center"
-                  alignItems="center"
-                  height={`${paymentRowHeight}px`}
-                  borderBottom="1px solid"
-                  borderColor="gray.600"
-                  _last={{ borderBottom: "none" }}
-                >
-                  <Text>{p.paymentId}</Text>
-                  <Text>
-                    {p.processedOn ? p.processedOn.toLocaleDateString() : "—"}
-                  </Text>
-                  <Text>{getPaymentWayTypeLabel(p.paymentWayType)}</Text>
-                  <Text>{getCounterpartyTypeLabel(p.counterpartyType)}</Text>
-                </Box>
-              ))}
-            </Box>
-          </Box>
+            rowHeight={paymentRowHeight}
+            visibleRows={2}
+          />
         ))}
       </Box>
     </CollapsibleDataSection>
