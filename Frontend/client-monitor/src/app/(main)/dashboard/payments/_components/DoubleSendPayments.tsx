@@ -18,6 +18,9 @@ import {
 } from "../../_components/collapsible-data-section";
 import { getCounterpartyTypeLabel } from "@/enums/CounterpartyType";
 import { getPaymentWayTypeLabel, PaymentWayType } from "@/enums/PaymentWayType";
+import { DataGridHeader } from "../../_components/data-grid-header";
+import { GridColumn } from "../../_interfaces/gridColumn";
+import { GroupColumn } from "../../_interfaces/groupColumn";
 
 export default function DoubleSendPayments() {
   const [doubleSendPayments, setDoubleSendPayments] = useState<
@@ -82,6 +85,41 @@ export default function DoubleSendPayments() {
 
   const contractsContainerMaxHeight = contractBlockHeight * visibleContracts;
 
+  const loneHeaders: GridColumn[] = [
+    {
+      key: "contract",
+      title: "№ договора",
+      width: "180px",
+    },
+  ];
+
+  const groupHeaders: GroupColumn[] = [
+    {
+      key: "paymentId",
+      title: "ID платежа",
+      width: "240px",
+      render: (p) => p.paymentId,
+    },
+    {
+      key: "date",
+      title: "Дата",
+      width: "150px",
+      render: (p) => (p.processedOn ? p.processedOn.toLocaleDateString() : "—"),
+    },
+    {
+      key: "way",
+      title: "Канал",
+      width: "170px",
+      render: (p) => getPaymentWayTypeLabel(p.paymentWayType),
+    },
+    {
+      key: "counterparty",
+      title: "Инициатор",
+      width: "120px",
+      render: (p) => getCounterpartyTypeLabel(p.counterpartyType),
+    },
+  ];
+
   return (
     <CollapsibleDataSection
       title="Дубли платежей выдачи"
@@ -90,27 +128,11 @@ export default function DoubleSendPayments() {
       emptyText="Нет задвоенных платежей выдачи"
       errorText="Не удалось загрузить данные"
     >
-      <Box
-        display="grid"
-        gridTemplateColumns={outerGrid}
+      <DataGridHeader
+        loneHeaders={loneHeaders}
+        groupHeaders={groupHeaders}
         columnGap={columnGap}
-        fontSize={14}
-        fontWeight="semibold"
-        textAlign="center"
-        mb={2}
-      >
-        <Text>№ договора</Text>
-
-        <Box
-          display="grid"
-          gridTemplateColumns={innerGrid}
-          columnGap={columnGap}
-        >
-          {["ID платежа", "Дата", "Канал", "Инициатор"].map((h) => (
-            <Text ml={3}>{h}</Text>
-          ))}
-        </Box>
-      </Box>
+      />
       <Box maxH={`${contractsContainerMaxHeight}px`} overflowY="auto">
         {doubleSendPayments?.map((item) => (
           <Box
@@ -123,7 +145,7 @@ export default function DoubleSendPayments() {
           >
             {/* Contract number */}
             <Box display="flex" alignItems="center" justifyContent="center">
-              <Text fontSize={14} fontWeight="semibold" textAlign="center">
+              <Text fontSize={14} textAlign="center">
                 {item.contractNumber}
               </Text>
             </Box>
