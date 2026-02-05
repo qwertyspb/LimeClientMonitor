@@ -142,6 +142,7 @@ export default function DoubleSendPayments() {
   // #region Рендер
   return (
     <CollapsibleDataSection
+      id="DoubleSendPayments"
       title="Дубли платежей выдачи"
       state={state}
       tooltipText="Успешные платежи выдачи средств, проведенные дважды по одному номеру договора"

@@ -17,7 +17,7 @@ import {
 } from "@/constants/design/sidebar-design-constants";
 import { Tooltip } from "@/components/ui/tooltip";
 import { SidebarState } from "../_interfaces/sidebarState";
-import { sidebarStorageKey } from "@/constants/design/storage-constants";
+import { SIDEBAR_STORAGE_KEY } from "@/constants/design/storage-constants";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useHydrated } from "@/hooks/useHydrated";
 
@@ -34,7 +34,7 @@ interface SidebarProps {
 
 export default function Sidebar({ items }: SidebarProps) {
   const [sidebarState, setSidebarState] = useLocalStorage<SidebarState>(
-    sidebarStorageKey,
+    SIDEBAR_STORAGE_KEY,
     { isOpen: true },
   );
 

@@ -16,10 +16,6 @@ export default function SidebarToggleButton({
   sidebarState: SidebarState;
   setSidebarState: (state: SidebarState) => void;
 }) {
-  const onClick: () => void = () => {
-    setSidebarState({ ...sidebarState, isOpen: !sidebarState.isOpen });
-  };
-
   return (
     <Tooltip content={sidebarState.isOpen ? "Свернуть" : "Развернуть"}>
       <Button
@@ -28,7 +24,9 @@ export default function SidebarToggleButton({
         variant="subtle"
         color={sidebarToggleButtonColor}
         _hover={{ bg: sidebarHoverOnBgColor, color: "white" }}
-        onClick={() => onClick()}
+        onClick={() =>
+          setSidebarState({ ...sidebarState, isOpen: !sidebarState.isOpen })
+        }
       >
         {sidebarState.isOpen ? (
           <PanelLeftCloseIcon size={sidebarHideIconSize} />

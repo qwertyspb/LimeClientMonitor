@@ -12,6 +12,9 @@ import {
 import { LuChevronRight } from "react-icons/lu";
 import { ReactNode } from "react";
 import { HoverCardTooltip } from "./hover-card-tooltip";
+import { CollapsibleSectionState } from "../_interfaces/collapsibleSectionState";
+import { COLLAPSIBLE_SECTION_STORAGE_KEY } from "@/constants/design/storage-constants";
+import { useSessionStorage } from "@/hooks/useSessionStorage";
 
 export enum LoadState {
   Loading = "loading",
@@ -21,6 +24,7 @@ export enum LoadState {
 }
 
 interface CollapsibleDataSectionProps {
+  id: string;
   title: string;
   state: LoadState;
   children?: ReactNode;
@@ -30,6 +34,7 @@ interface CollapsibleDataSectionProps {
 }
 
 export function CollapsibleDataSection({
+  id,
   title,
   state,
   children,
@@ -59,22 +64,26 @@ export function CollapsibleDataSection({
       break;
   }
 
-  const defaultOpen = true;
+  const [sectionState, setSectionState] =
+    useSessionStorage<CollapsibleSectionState>(
+      `${COLLAPSIBLE_SECTION_STORAGE_KEY}_${id}`,
+      {
+        isOpen: false,
+      },
+    );
 
   return (
-    <Box
-      w="100%"
-      p={2}
-      bgColor="gray.700"
-      borderRadius="md"
-    >
-      <Collapsible.Root defaultOpen={defaultOpen}>
+    <Box w="100%" p={2} bgColor="gray.700" borderRadius="md">
+      <Collapsible.Root open={sectionState.isOpen}>
         <Flex alignItems="center" flex="1" gap={2}>
           <Collapsible.Trigger
             display="flex"
             gap="2"
             alignItems="center"
             cursor="pointer"
+            onClick={() =>
+              setSectionState({ ...sectionState, isOpen: !sectionState.isOpen })
+            }
           >
             <Collapsible.Indicator
               transition="transform 0.2s"
