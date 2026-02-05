@@ -24,6 +24,67 @@ import { GroupColumn } from "../../_interfaces/groupColumn";
 import { DataGridRow } from "../../_components/data-grid-row";
 import { DataGridBox } from "../../_components/data-grid-box";
 
+// #region Константы отображения
+const OUTER_GRID = "180px 1fr";
+const COLUMN_GAP = "24px";
+const PAYMENT_ROW_HEIGHT = 32;
+
+const LONE_HEADERS: GridColumn[] = [
+  { key: "contract", title: "№ договора", width: "180px" },
+];
+
+const GROUP_HEADERS: GridColumn[] = [
+  {
+    key: "paymentId",
+    title: "ID платежа",
+    width: "240px",
+  },
+  {
+    key: "date",
+    title: "Дата",
+    width: "150px",
+  },
+  {
+    key: "way",
+    title: "Канал",
+    width: "170px",
+  },
+  {
+    key: "counterparty",
+    title: "Инициатор",
+    width: "120px",
+  },
+];
+
+const GROUP_COLUMNS: GroupColumn[] = [
+  {
+    key: "paymentId",
+    title: "ID платежа",
+    width: "230px",
+    render: (p) => p.paymentId,
+  },
+  {
+    key: "date",
+    title: "Дата",
+    width: "160px",
+    render: (p) => (p.processedOn ? p.processedOn.toLocaleDateString() : "—"),
+  },
+  {
+    key: "way",
+    title: "Канал",
+    width: "160px",
+    render: (p) => getPaymentWayTypeLabel(p.paymentWayType),
+  },
+  {
+    key: "counterparty",
+    title: "Инициатор",
+    width: "120px",
+    render: (p) => getCounterpartyTypeLabel(p.counterpartyType),
+  },
+];
+
+// #endregion
+
 export default function DoubleSendPayments() {
   const [doubleSendPayments, setDoubleSendPayments] = useState<
     DoubleSendPaymentsDataDto[] | null
@@ -31,8 +92,9 @@ export default function DoubleSendPayments() {
   const [error, setError] = useState(false); // состояние ошибки
   const fetchedRef = useRef(false);
 
+  //#region Загрузка данных
   useEffect(() => {
-    const fetchDoubleSendPayments = async () => {
+    const fetchData = async () => {
       if (fetchedRef.current) return;
       fetchedRef.current = true;
 
@@ -63,78 +125,21 @@ export default function DoubleSendPayments() {
       }
     };
 
-    fetchDoubleSendPayments();
+    fetchData();
   }, []);
 
-  let state: LoadState;
+  // #endregion
 
+  // ------------------------
+  // Определение состояния загрузки
+  // ------------------------
+  let state: LoadState;
   if (error) state = LoadState.Error;
   else if (doubleSendPayments === null) state = LoadState.Loading;
   else if (doubleSendPayments.length === 0) state = LoadState.Empty;
   else state = LoadState.Success;
 
-  const outerGrid = "180px 1fr";
-  const columnGap = "24px";
-  const paymentRowHeight = 32;
-
-  const loneHeaders: GridColumn[] = [
-    {
-      key: "contract",
-      title: "№ договора",
-      width: "180px",
-    },
-  ];
-
-  const groupHeaders: GridColumn[] = [
-    {
-      key: "paymentId",
-      title: "ID платежа",
-      width: "240px",
-    },
-    {
-      key: "date",
-      title: "Дата",
-      width: "150px",
-    },
-    {
-      key: "way",
-      title: "Канал",
-      width: "170px",
-    },
-    {
-      key: "counterparty",
-      title: "Инициатор",
-      width: "120px",
-    },
-  ];
-
-  const groupColumns: GroupColumn[] = [
-    {
-      key: "paymentId",
-      title: "ID платежа",
-      width: "230px",
-      render: (p) => p.paymentId,
-    },
-    {
-      key: "date",
-      title: "Дата",
-      width: "160px",
-      render: (p) => (p.processedOn ? p.processedOn.toLocaleDateString() : "—"),
-    },
-    {
-      key: "way",
-      title: "Канал",
-      width: "160px",
-      render: (p) => getPaymentWayTypeLabel(p.paymentWayType),
-    },
-    {
-      key: "counterparty",
-      title: "Инициатор",
-      width: "120px",
-      render: (p) => getCounterpartyTypeLabel(p.counterpartyType),
-    },
-  ];
-
+  // #region Рендер
   return (
     <CollapsibleDataSection
       title="Дубли платежей выдачи"
@@ -144,9 +149,9 @@ export default function DoubleSendPayments() {
       errorText="Не удалось загрузить данные"
     >
       <DataGridHeader
-        loneHeaders={loneHeaders}
-        groupHeaders={groupHeaders}
-        columnGap={columnGap}
+        loneHeaders={LONE_HEADERS}
+        groupHeaders={GROUP_HEADERS}
+        columnGap={COLUMN_GAP}
       />
       <DataGridBox>
         {doubleSendPayments?.map((item) => (
@@ -154,14 +159,15 @@ export default function DoubleSendPayments() {
             key={item.contractNumber}
             loneValue={<Text>{item.contractNumber}</Text>}
             groupItems={item.payments}
-            groupColumns={groupColumns}
-            outerGrid={outerGrid}
-            columnGap={columnGap}
-            rowHeight={paymentRowHeight}
+            groupColumns={GROUP_COLUMNS}
+            outerGrid={OUTER_GRID}
+            columnGap={COLUMN_GAP}
+            rowHeight={PAYMENT_ROW_HEIGHT}
             visibleRows={2}
           />
         ))}
       </DataGridBox>
     </CollapsibleDataSection>
   );
+  // #endregion
 }
