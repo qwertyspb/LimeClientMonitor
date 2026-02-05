@@ -4,19 +4,22 @@ import {
   Box,
   Collapsible,
   Flex,
-  Image,
+  Icon,
+  IconButton,
+  Spacer,
   Spinner,
   Stack,
   Text,
 } from "@chakra-ui/react";
 import { LuChevronRight } from "react-icons/lu";
 import { ReactNode } from "react";
-import { HoverCardTooltip } from "./hover-card-tooltip";
 import { CollapsibleSectionState } from "../_interfaces/collapsibleSectionState";
 import { COLLAPSIBLE_SECTION_STORAGE_KEY } from "@/constants/design/storage-constants";
 import { useSessionStorage } from "@/hooks/useSessionStorage";
+import { Info, RefreshCcw } from "lucide-react";
+import { Tooltip } from "@/components/ui/tooltip";
 
-export enum LoadState {
+export enum DataLoadState {
   Loading = "loading",
   Error = "error",
   Empty = "empty",
@@ -24,27 +27,31 @@ export enum LoadState {
 }
 
 interface CollapsibleDataSectionProps {
-  id: string;
   title: string;
-  state: LoadState;
+  dataLoadState: DataLoadState;
   children?: ReactNode;
   tooltipText?: string;
   emptyText?: string;
   errorText?: string;
+  refresh: () => void;
+  sectionState: CollapsibleSectionState;
+  setSectionState: (state: CollapsibleSectionState) => void;
 }
 
 export function CollapsibleDataSection({
-  id,
   title,
-  state,
+  dataLoadState,
   children,
   tooltipText,
+  refresh,
+  sectionState,
+  setSectionState,
   emptyText = "Нет данных",
   errorText = "Произошла ошибка",
 }: CollapsibleDataSectionProps) {
   let content: ReactNode;
 
-  switch (state) {
+  switch (dataLoadState) {
     case "loading":
       content = (
         <Box display="flex" alignItems="center" gap={2}>
@@ -63,14 +70,6 @@ export function CollapsibleDataSection({
       content = children;
       break;
   }
-
-  const [sectionState, setSectionState] =
-    useSessionStorage<CollapsibleSectionState>(
-      `${COLLAPSIBLE_SECTION_STORAGE_KEY}_${id}`,
-      {
-        isOpen: false,
-      },
-    );
 
   return (
     <Box w="100%" p={2} bgColor="gray.700" borderRadius="md">
@@ -95,30 +94,77 @@ export function CollapsibleDataSection({
               {title}
             </Text>
           </Collapsible.Trigger>
+
           {tooltipText && (
-            <HoverCardTooltip description={tooltipText}>
-              <Image
-                src="../info.svg"
-                alt="info"
-                boxSize="18px"
-                flexShrink={0}
+            <Tooltip
+              content={tooltipText}
+              openDelay={600}
+              positioning={{ placement: "right" }}
+            >
+              <Icon
+                as={Info}
+                boxSize="17px"
+                color="gray.400"
                 mt="2px"
-                _hover={{ cursor: "pointer", color: "white" }}
+                _hover={{
+                  boxSize: "18px",
+                  cursor: "pointer",
+                  color: "white",
+                }}
               />
-            </HoverCardTooltip>
+            </Tooltip>
+          )}
+
+          <Spacer />
+
+          {sectionState.isOpen && (
+            <Tooltip
+              content="Обновить"
+              openDelay={1000}
+              positioning={{ placement: "left" }}
+            >
+              <IconButton
+                aria-label="Обновить"
+                variant="ghost"
+                size="sm"
+                color="gray.300"
+                mt="2px"
+                mr={3}
+                _hover={{
+                  color: "white",
+                  bg: "gray.600",
+                }}
+                _active={{
+                  bg: "gray.500",
+                }}
+                onClick={() => refresh()}
+              >
+                <RefreshCcw />
+              </IconButton>
+            </Tooltip>
           )}
         </Flex>
 
         <Collapsible.Content>
-          <Stack
-            padding="4"
-            borderWidth="2px"
-            borderRadius="md"
-            mt="2"
-            borderColor="gray.400"
+          <Box
+            w="100%"
+            overflowX="auto"
+            overflowY="hidden"
+            maxWidth="100vw"
+            paddingBottom="2"
           >
-            {content}
-          </Stack>
+            <Box minWidth="max-content">
+              <Stack
+                padding="4"
+                borderWidth="2px"
+                borderRadius="md"
+                mt="2"
+                borderColor="gray.400"
+              >
+                {content}
+              </Stack>
+            </Box>
+          </Box>
         </Collapsible.Content>
       </Collapsible.Root>
     </Box>

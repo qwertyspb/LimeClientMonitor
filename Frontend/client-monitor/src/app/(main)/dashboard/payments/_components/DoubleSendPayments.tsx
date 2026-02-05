@@ -14,7 +14,7 @@ import {
 } from "@/constants/endpoint-constants";
 import {
   CollapsibleDataSection,
-  LoadState,
+  DataLoadState,
 } from "../../_components/collapsible-data-section";
 import { getCounterpartyTypeLabel } from "@/enums/CounterpartyType";
 import { getPaymentWayTypeLabel } from "@/enums/PaymentWayType";
@@ -23,6 +23,9 @@ import { GridColumn } from "../../_interfaces/gridColumn";
 import { GroupColumn } from "../../_interfaces/groupColumn";
 import { DataGridRow } from "../../_components/data-grid-row";
 import { DataGridBox } from "../../_components/data-grid-box";
+import { useSessionStorage } from "@/hooks/useSessionStorage";
+import { COLLAPSIBLE_SECTION_STORAGE_KEY } from "@/constants/design/storage-constants";
+import { CollapsibleSectionState } from "../../_interfaces/collapsibleSectionState";
 
 // #region Константы отображения
 const OUTER_GRID = "180px 1fr";
@@ -86,68 +89,96 @@ const GROUP_COLUMNS: GroupColumn[] = [
 // #endregion
 
 export default function DoubleSendPayments() {
+  const [sectionState, setSectionState] =
+    useSessionStorage<CollapsibleSectionState>(
+      `${COLLAPSIBLE_SECTION_STORAGE_KEY}_DoubleSendPayments}`,
+      {
+        isOpen: false,
+      },
+    );
+
   const [doubleSendPayments, setDoubleSendPayments] = useState<
     DoubleSendPaymentsDataDto[] | null
   >(null); // null = данные ещё не пришли
+
+  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(false); // состояние ошибки
-  const fetchedRef = useRef(false);
 
   //#region Загрузка данных
-  useEffect(() => {
-    const fetchData = async () => {
-      if (fetchedRef.current) return;
-      fetchedRef.current = true;
+  const fetchData = async (isForced: boolean) => {
+    if (isLoading) return;
 
-      const endDate = new Date("2025-12-31");
-      const fromDate = new Date(endDate);
-      fromDate.setDate(endDate.getDate() - 30);
+    setIsLoading(true);
 
-      try {
-        const response = await httpClient.get<DoubleSendPaymentsApiResponse[]>(
-          ApiPaymentsEndpoint + GetDoubleSendPaymentEndpoint,
-          {
-            params: {
-              StartDate: fromDate.toISOString(),
-              EndDate: endDate.toISOString(),
-            },
+    const endDate = new Date("2025-12-31");
+    const fromDate = new Date(endDate);
+    fromDate.setDate(endDate.getDate() - 30);
+
+    try {
+      const response = await httpClient.get<DoubleSendPaymentsApiResponse[]>(
+        ApiPaymentsEndpoint + GetDoubleSendPaymentEndpoint,
+        {
+          params: {
+            StartDate: fromDate.toISOString(),
+            EndDate: endDate.toISOString(),
+            IsForced: isForced,
           },
-        );
-        setDoubleSendPayments(
-          response.data.map((item) =>
-            new DoubleSendPaymentsConverter(item).map(),
-          ),
-        );
-        setError(false);
-      } catch (err) {
-        console.error("Ошибка получения данных о задвоенных платежах:", err);
-        setDoubleSendPayments(null);
-        setError(true);
-      }
-    };
+        },
+      );
 
-    fetchData();
-  }, []);
+      // await new Promise((res) => setTimeout(res, 2000));
+
+      setDoubleSendPayments(
+        response.data.map((item) =>
+          new DoubleSendPaymentsConverter(item).map(),
+        ),
+      );
+      setError(false);
+    } catch (err) {
+      console.error("Ошибка получения данных о задвоенных платежах:", err);
+      setDoubleSendPayments(null);
+      setError(true);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const fetchSoftData = async () => {
+    if (sectionState.isOpen && doubleSendPayments == null) {
+      await fetchData(false);
+    }
+  };
+
+  const fetchRefreshData = async () => {
+    if (sectionState.isOpen) {
+      await fetchData(true);
+    }
+  };
+
+  useEffect(() => {
+    fetchSoftData();
+  }, [sectionState]);
 
   // #endregion
 
-  // ------------------------
   // Определение состояния загрузки
-  // ------------------------
-  let state: LoadState;
-  if (error) state = LoadState.Error;
-  else if (doubleSendPayments === null) state = LoadState.Loading;
-  else if (doubleSendPayments.length === 0) state = LoadState.Empty;
-  else state = LoadState.Success;
+  let dataLoadState: DataLoadState;
+  if (error) dataLoadState = DataLoadState.Error;
+  else if (isLoading) dataLoadState = DataLoadState.Loading;
+  else if (doubleSendPayments?.length === 0) dataLoadState = DataLoadState.Empty;
+  else dataLoadState = DataLoadState.Success;
 
   // #region Рендер
   return (
     <CollapsibleDataSection
-      id="DoubleSendPayments"
       title="Дубли платежей выдачи"
-      state={state}
+      dataLoadState={dataLoadState}
       tooltipText="Успешные платежи выдачи средств, проведенные дважды по одному номеру договора"
       emptyText="Нет задвоенных платежей выдачи"
       errorText="Не удалось загрузить данные"
+      refresh={() => fetchRefreshData()}
+      sectionState={sectionState}
+      setSectionState={(s) => setSectionState(s)}
     >
       <DataGridHeader
         loneHeaders={LONE_HEADERS}

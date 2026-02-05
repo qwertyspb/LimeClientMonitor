@@ -38,9 +38,9 @@ export default function MainLayout({ children }: { children: ReactNode }) {
   return (
     <Providers>
       <Theme appearance="dark" background={backgroundColor}>
-        <Box display="flex" minH="100vh">
+        <Box display="flex" minH="100vh" w="100vw" overflowX="hidden">
           <Sidebar items={menuItems} />
-          <Box flex="1" p="4">
+          <Box flex="1" p="4" minWidth={0}>
             {children}
           </Box>
         </Box>
