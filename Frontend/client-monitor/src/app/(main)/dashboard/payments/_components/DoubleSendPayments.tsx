@@ -1,7 +1,7 @@
 "use client";
 
-import { Box, Text } from "@chakra-ui/react";
-import { useEffect, useRef, useState } from "react";
+import { Text } from "@chakra-ui/react";
+import { useEffect } from "react";
 import {
   DoubleSendPaymentsApiResponse,
   DoubleSendPaymentsConverter,
@@ -12,10 +12,7 @@ import {
   ApiPaymentsEndpoint,
   GetDoubleSendPaymentEndpoint,
 } from "@/constants/endpoint-constants";
-import {
-  CollapsibleDataSection,
-  DataLoadState,
-} from "../../_components/collapsible-data-section";
+import { CollapsibleDataSection } from "../../_components/collapsible-data-section";
 import { getCounterpartyTypeLabel } from "@/enums/CounterpartyType";
 import { getPaymentWayTypeLabel } from "@/enums/PaymentWayType";
 import { DataGridHeader } from "../../_components/data-grid-header";
@@ -26,6 +23,7 @@ import { DataGridBox } from "../../_components/data-grid-box";
 import { useSessionStorage } from "@/hooks/useSessionStorage";
 import { COLLAPSIBLE_SECTION_STORAGE_KEY } from "@/constants/design/storage-constants";
 import { CollapsibleSectionState } from "../../_interfaces/collapsibleSectionState";
+import { useDataLoader } from "@/hooks/useDataLoader";
 
 // #region Константы отображения
 const OUTER_GRID = "180px 1fr";
@@ -92,29 +90,19 @@ export default function DoubleSendPayments() {
   const [sectionState, setSectionState] =
     useSessionStorage<CollapsibleSectionState>(
       `${COLLAPSIBLE_SECTION_STORAGE_KEY}_DoubleSendPayments}`,
-      {
-        isOpen: false,
-      },
+      { isOpen: false },
     );
 
-  const [doubleSendPayments, setDoubleSendPayments] = useState<
-    DoubleSendPaymentsDataDto[] | null
-  >(null); // null = данные ещё не пришли
+  const {
+    data: doubleSendPayments,
+    dataLoadState,
+    refresh,
+  } = useDataLoader<DoubleSendPaymentsDataDto, [boolean]>({
+    fetcher: async (isForced: boolean) => {
+      const endDate = new Date("2025-12-31");
+      const fromDate = new Date(endDate);
+      fromDate.setDate(endDate.getDate() - 30);
 
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState(false); // состояние ошибки
-
-  //#region Загрузка данных
-  const fetchData = async (isForced: boolean) => {
-    if (isLoading) return;
-
-    setIsLoading(true);
-
-    const endDate = new Date("2025-12-31");
-    const fromDate = new Date(endDate);
-    fromDate.setDate(endDate.getDate() - 30);
-
-    try {
       const response = await httpClient.get<DoubleSendPaymentsApiResponse[]>(
         ApiPaymentsEndpoint + GetDoubleSendPaymentEndpoint,
         {
@@ -126,47 +114,18 @@ export default function DoubleSendPayments() {
         },
       );
 
-      // await new Promise((res) => setTimeout(res, 2000));
-
-      setDoubleSendPayments(
-        response.data.map((item) =>
-          new DoubleSendPaymentsConverter(item).map(),
-        ),
+      return response.data.map((item) =>
+        new DoubleSendPaymentsConverter(item).map(),
       );
-      setError(false);
-    } catch (err) {
-      console.error("Ошибка получения данных о задвоенных платежах:", err);
-      setDoubleSendPayments(null);
-      setError(true);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    },
+  });
 
-  const fetchSoftData = async () => {
-    if (sectionState.isOpen && doubleSendPayments == null) {
-      await fetchData(false);
-    }
-  };
-
-  const fetchRefreshData = async () => {
-    if (sectionState.isOpen) {
-      await fetchData(true);
-    }
-  };
-
+  // грузим данные только если секция открыта
   useEffect(() => {
-    fetchSoftData();
-  }, [sectionState]);
-
-  // #endregion
-
-  // Определение состояния загрузки
-  let dataLoadState: DataLoadState;
-  if (error) dataLoadState = DataLoadState.Error;
-  else if (isLoading) dataLoadState = DataLoadState.Loading;
-  else if (doubleSendPayments?.length === 0) dataLoadState = DataLoadState.Empty;
-  else dataLoadState = DataLoadState.Success;
+    if (sectionState.isOpen && doubleSendPayments === null) {
+      refresh(false);
+    }
+  }, [sectionState, doubleSendPayments, refresh]);
 
   // #region Рендер
   return (
@@ -176,7 +135,7 @@ export default function DoubleSendPayments() {
       tooltipText="Успешные платежи выдачи средств, проведенные дважды по одному номеру договора"
       emptyText="Нет задвоенных платежей выдачи"
       errorText="Не удалось загрузить данные"
-      refresh={() => fetchRefreshData()}
+      onRefresh={() => refresh(true)}
       sectionState={sectionState}
       setSectionState={(s) => setSectionState(s)}
     >
