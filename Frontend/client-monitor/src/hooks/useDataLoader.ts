@@ -8,15 +8,11 @@ export enum DataLoadState {
 }
 
 interface UseDataLoaderProps<T, Args extends any[] = any[]> {
-  fetcher: (...args: Args) => Promise<T[]>; // fetcher теперь принимает аргументы
-  autoLoad?: boolean; // грузить сразу при монтировании
-  autoLoadArgs?: Args; // аргументы для авто-загрузки
+  fetcher: (...args: Args) => Promise<T[]>;
 }
 
 export function useDataLoader<T, Args extends any[] = any[]>({
   fetcher,
-  autoLoad = true,
-  autoLoadArgs,
 }: UseDataLoaderProps<T, Args>) {
   const [data, setData] = useState<T[] | null>(null);
   const [isLoading, setIsLoading] = useState(false);

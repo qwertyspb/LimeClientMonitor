@@ -22,7 +22,11 @@ export default function DateRangePicker({
     dateRangePickerState?.endDate || null,
   );
 
+  const isFormValid = startDate && endDate;
+
   const onClick = () => {
+    if (!isFormValid) return;
+
     onSubmit({ startDate, endDate });
   };
 
@@ -63,7 +67,7 @@ export default function DateRangePicker({
         />
       </Box>
 
-      <Button size="sm" onClick={onClick}>
+      <Button size="sm" onClick={onClick} disabled={!isFormValid}>
         Применить
       </Button>
     </Flex>

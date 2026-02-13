@@ -38,7 +38,7 @@ const GROUP_HEADERS: GridColumn[] = [
   {
     key: "paymentId",
     title: "ID платежа",
-    width: "240px",
+    width: "160px",
   },
   {
     key: "date",
@@ -48,12 +48,12 @@ const GROUP_HEADERS: GridColumn[] = [
   {
     key: "way",
     title: "Канал",
-    width: "170px",
+    width: "150px",
   },
   {
     key: "counterparty",
     title: "Инициатор",
-    width: "120px",
+    width: "150px",
   },
 ];
 
@@ -61,25 +61,25 @@ const GROUP_COLUMNS: GroupColumn[] = [
   {
     key: "paymentId",
     title: "ID платежа",
-    width: "230px",
+    width: "150px",
     render: (p) => p.paymentId,
   },
   {
     key: "date",
     title: "Дата",
-    width: "160px",
+    width: "150px",
     render: (p) => (p.processedOn ? p.processedOn.toLocaleDateString() : "—"),
   },
   {
     key: "way",
     title: "Канал",
-    width: "160px",
+    width: "150px",
     render: (p) => getPaymentWayTypeLabel(p.paymentWayType),
   },
   {
     key: "counterparty",
     title: "Инициатор",
-    width: "120px",
+    width: "150px",
     render: (p) => getCounterpartyTypeLabel(p.counterpartyType),
   },
 ];
@@ -99,16 +99,18 @@ export default function DoubleSendPayments() {
     refresh,
   } = useDataLoader<DoubleSendPaymentsDataDto, [boolean]>({
     fetcher: async (isForced: boolean) => {
-      const endDate = new Date("2025-12-31");
-      const fromDate = new Date(endDate);
-      fromDate.setDate(endDate.getDate() - 30);
+      const fromDate = sectionState.dateRangePickerState?.startDate;
+      const endDate = sectionState.dateRangePickerState?.endDate;
+
+      if (!fromDate || !endDate)
+        return[];
 
       const response = await httpClient.get<DoubleSendPaymentsApiResponse[]>(
         ApiPaymentsEndpoint + GetDoubleSendPaymentEndpoint,
         {
           params: {
-            StartDate: fromDate.toISOString(),
-            EndDate: endDate.toISOString(),
+            StartDate: fromDate,
+            EndDate: endDate,
             IsForced: isForced,
           },
         },
