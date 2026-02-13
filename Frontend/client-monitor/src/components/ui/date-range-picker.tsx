@@ -1,17 +1,34 @@
 "use client";
 
+import { DateRangePickerState } from "@/app/(main)/dashboard/_interfaces/dateRangePickerState";
 import { Box, Input, Button, Flex, Text } from "@chakra-ui/react";
 import { useState } from "react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 
-export default function DateRangePicker() {
-  const [startDate, setStartDate] = useState<Date | null>(null);
-  const [endDate, setEndDate] = useState<Date | null>(null);
+export interface DateRangePickerProps {
+  onSubmit: (state: DateRangePickerState) => void;
+  dateRangePickerState: DateRangePickerState | null;
+}
+
+export default function DateRangePicker({
+  dateRangePickerState,
+  onSubmit,
+}: DateRangePickerProps) {
+  const [startDate, setStartDate] = useState<Date | null>(
+    dateRangePickerState?.startDate || null,
+  );
+  const [endDate, setEndDate] = useState<Date | null>(
+    dateRangePickerState?.endDate || null,
+  );
+
+  const onClick = () => {
+    onSubmit({ startDate, endDate });
+  };
 
   return (
-    <Flex gap={3} align="center">
-      <Box>
+    <Flex gap={3} align="flex-end">
+      <Box w="200px">
         <Text mb={1} fontSize="sm">
           Дата начала
         </Text>
@@ -25,12 +42,12 @@ export default function DateRangePicker() {
           selectsStart
           startDate={startDate}
           endDate={endDate}
-          customInput={<Input />}
+          customInput={<Input size="sm" />}
           dateFormat="dd.MM.yyyy"
         />
       </Box>
 
-      <Box>
+      <Box w="200px">
         <Text mb={1} fontSize="sm">
           Дата окончания
         </Text>
@@ -41,15 +58,12 @@ export default function DateRangePicker() {
           startDate={startDate}
           endDate={endDate}
           minDate={startDate || undefined} // не можем выбрать раньше начала
-          customInput={<Input />}
+          customInput={<Input size="sm" />}
           dateFormat="dd.MM.yyyy"
         />
       </Box>
 
-      <Button
-        onClick={() => console.log({ startDate, endDate })}
-        colorScheme="blue"
-      >
+      <Button size="sm" onClick={onClick}>
         Применить
       </Button>
     </Flex>

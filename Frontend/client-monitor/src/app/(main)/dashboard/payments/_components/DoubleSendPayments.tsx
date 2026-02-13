@@ -90,7 +90,7 @@ export default function DoubleSendPayments() {
   const [sectionState, setSectionState] =
     useSessionStorage<CollapsibleSectionState>(
       `${COLLAPSIBLE_SECTION_STORAGE_KEY}_DoubleSendPayments}`,
-      { isOpen: false },
+      { isOpen: false, dateRangePickerState: null },
     );
 
   const {

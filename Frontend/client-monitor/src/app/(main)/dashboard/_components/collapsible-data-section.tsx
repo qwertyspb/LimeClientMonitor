@@ -12,12 +12,13 @@ import {
   Text,
 } from "@chakra-ui/react";
 import { LuChevronRight } from "react-icons/lu";
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
 import { CollapsibleSectionState } from "../_interfaces/collapsibleSectionState";
-import { COLLAPSIBLE_SECTION_STORAGE_KEY } from "@/constants/design/storage-constants";
-import { useSessionStorage } from "@/hooks/useSessionStorage";
 import { CalendarSearch, Info, RefreshCcw } from "lucide-react";
 import { Tooltip } from "@/components/ui/tooltip";
+import { CustomPopover } from "@/components/ui/popover";
+import DateRangePicker from "@/components/ui/date-range-picker";
+import { DateRangePickerState } from "../_interfaces/dateRangePickerState";
 
 export enum DataLoadState {
   Loading = "loading",
@@ -49,6 +50,8 @@ export function CollapsibleDataSection({
   emptyText = "Нет данных",
   errorText = "Произошла ошибка",
 }: CollapsibleDataSectionProps) {
+  const [isDateRangePickerOpen, setIsDateRangePickerOpen] = useState(false);
+
   let content: ReactNode;
 
   switch (dataLoadState) {
@@ -70,6 +73,15 @@ export function CollapsibleDataSection({
       content = children;
       break;
   }
+
+  const onDatePickerSubmit = (updateDatePickerState: DateRangePickerState) => {
+    setSectionState({
+      ...sectionState,
+      dateRangePickerState: updateDatePickerState,
+    });
+
+    setIsDateRangePickerOpen(false);
+  };
 
   return (
     <Box w="100%" p={2} bgColor="gray.700" borderRadius="md">
@@ -118,30 +130,37 @@ export function CollapsibleDataSection({
           <Spacer />
 
           {sectionState.isOpen && (
-            <Tooltip
-              content="Указать даты"
-              openDelay={600}
-              positioning={{ placement: "bottom" }}
+            <CustomPopover.Root
+              open={isDateRangePickerOpen}
+              onOpenChange={(e) => setIsDateRangePickerOpen(e.open)}
+              positioning={{ placement: "bottom-start" }}
             >
-              <IconButton
-                size="2xl"
-                aria-label="Указать даты"
-                variant="ghost"
-                color="gray.300"
-                mt="2px"
-                mr={3}
-                _hover={{
-                  color: "white",
-                  bg: "gray.600",
-                }}
-                _active={{
-                  bg: "gray.500",
-                }}
-                // onClick={}
-              >
-                <CalendarSearch />
-              </IconButton>
-            </Tooltip>
+              <CustomPopover.Trigger asChild>
+                <IconButton
+                  size="2xl"
+                  aria-label="Указать даты"
+                  variant="ghost"
+                  color="gray.300"
+                  mt="2px"
+                  _hover={{
+                    color: "white",
+                    bg: "gray.600",
+                  }}
+                  _active={{
+                    bg: "gray.500",
+                  }}
+                >
+                  <CalendarSearch />
+                </IconButton>
+              </CustomPopover.Trigger>
+
+              <CustomPopover.Content w="400px">
+                <DateRangePicker
+                  dateRangePickerState={sectionState.dateRangePickerState}
+                  onSubmit={onDatePickerSubmit}
+                />
+              </CustomPopover.Content>
+            </CustomPopover.Root>
           )}
 
           {sectionState.isOpen && (
