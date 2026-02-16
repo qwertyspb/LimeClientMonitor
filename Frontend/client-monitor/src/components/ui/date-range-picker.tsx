@@ -1,6 +1,7 @@
 "use client";
 
 import { DateRangePickerState } from "@/app/(main)/dashboard/_interfaces/dateRangePickerState";
+import { parseDateOnly, toDateOnlyString } from "@/helpers/dateStringConverter";
 import { Box, Input, Button, Flex, Text } from "@chakra-ui/react";
 import { useState } from "react";
 import DatePicker from "react-datepicker";
@@ -15,20 +16,33 @@ export default function DateRangePicker({
   dateRangePickerState,
   onSubmit,
 }: DateRangePickerProps) {
-  const [startDate, setStartDate] = useState<Date | null>(
+  const [startDateString, setStartDateString] = useState<string | null>(
     dateRangePickerState?.startDate || null,
   );
-  const [endDate, setEndDate] = useState<Date | null>(
+  const [endDateString, setEndDateString] = useState<string | null>(
     dateRangePickerState?.endDate || null,
   );
 
-  const isFormValid = startDate && endDate;
+  const isFormValid = startDateString && endDateString;
 
   const onClick = () => {
     if (!isFormValid) return;
 
-    onSubmit({ startDate, endDate });
+    onSubmit({ startDate: startDateString, endDate: endDateString });
   };
+
+  const setStartDate = (date: Date | null) => {
+    const stringDate = toDateOnlyString(date);
+    setStartDateString(stringDate);
+  };
+
+  const setEndDate = (date: Date | null) => {
+    const stringDate = toDateOnlyString(date);
+    setEndDateString(stringDate);
+  };
+
+  const startDate = parseDateOnly(startDateString);
+  const endDate = parseDateOnly(endDateString);
 
   return (
     <Flex gap={3} align="flex-end">

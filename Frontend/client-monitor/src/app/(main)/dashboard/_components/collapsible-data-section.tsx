@@ -34,7 +34,7 @@ interface CollapsibleDataSectionProps {
   tooltipText?: string;
   emptyText?: string;
   errorText?: string;
-  onRefresh: () => void;
+  onRefresh: (updateDatePickerState: DateRangePickerState | null) => void;
   sectionState: CollapsibleSectionState;
   setSectionState: (state: CollapsibleSectionState) => void;
 }
@@ -81,6 +81,7 @@ export function CollapsibleDataSection({
     });
 
     setIsDateRangePickerOpen(false);
+    onRefresh(updateDatePickerState);
   };
 
   return (
@@ -183,7 +184,7 @@ export function CollapsibleDataSection({
                 _active={{
                   bg: "gray.500",
                 }}
-                onClick={onRefresh}
+                onClick={() => onRefresh(sectionState.dateRangePickerState)}
               >
                 <RefreshCcw />
               </IconButton>

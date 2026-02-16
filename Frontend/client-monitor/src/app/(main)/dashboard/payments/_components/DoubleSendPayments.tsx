@@ -24,6 +24,7 @@ import { useSessionStorage } from "@/hooks/useSessionStorage";
 import { COLLAPSIBLE_SECTION_STORAGE_KEY } from "@/constants/design/storage-constants";
 import { CollapsibleSectionState } from "../../_interfaces/collapsibleSectionState";
 import { useDataLoader } from "@/hooks/useDataLoader";
+import { DateRangePickerState } from "../../_interfaces/dateRangePickerState";
 
 // #region Константы отображения
 const OUTER_GRID = "180px 1fr";
@@ -97,20 +98,22 @@ export default function DoubleSendPayments() {
     data: doubleSendPayments,
     dataLoadState,
     refresh,
-  } = useDataLoader<DoubleSendPaymentsDataDto, [boolean]>({
-    fetcher: async (isForced: boolean) => {
-      const fromDate = sectionState.dateRangePickerState?.startDate;
-      const endDate = sectionState.dateRangePickerState?.endDate;
-
-      if (!fromDate || !endDate)
-        return[];
+  } = useDataLoader<
+    DoubleSendPaymentsDataDto,
+    [boolean, DateRangePickerState | null]
+  >({
+    fetcher: async (
+      isForced: boolean,
+      dateRange: DateRangePickerState | null,
+    ) => {
+      if (!dateRange?.startDate || !dateRange?.endDate) return [];
 
       const response = await httpClient.get<DoubleSendPaymentsApiResponse[]>(
         ApiPaymentsEndpoint + GetDoubleSendPaymentEndpoint,
         {
           params: {
-            StartDate: fromDate,
-            EndDate: endDate,
+            StartDate: dateRange.startDate,
+            EndDate: dateRange.endDate,
             IsForced: isForced,
           },
         },
@@ -122,12 +125,16 @@ export default function DoubleSendPayments() {
     },
   });
 
-  // грузим данные только если секция открыта
+  // грузим данные, только если секция открыта
   useEffect(() => {
     if (sectionState.isOpen && doubleSendPayments === null) {
-      refresh(false);
+      refresh(false, sectionState.dateRangePickerState);
     }
   }, [sectionState, doubleSendPayments, refresh]);
+
+  const onRefresh = (updateDatePickerState: DateRangePickerState | null) => {
+    refresh(true, updateDatePickerState);
+  };
 
   // #region Рендер
   return (
@@ -137,7 +144,7 @@ export default function DoubleSendPayments() {
       tooltipText="Успешные платежи выдачи средств, проведенные дважды по одному номеру договора"
       emptyText="Нет задвоенных платежей выдачи"
       errorText="Не удалось загрузить данные"
-      onRefresh={() => refresh(true)}
+      onRefresh={onRefresh}
       sectionState={sectionState}
       setSectionState={(s) => setSectionState(s)}
     >
