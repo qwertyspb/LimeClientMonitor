@@ -24,6 +24,7 @@ import { useSessionStorage } from "@/hooks/useSessionStorage";
 import { COLLAPSIBLE_SECTION_STORAGE_KEY } from "@/constants/design/storage-constants";
 import { CollapsibleSectionState } from "../../_interfaces/collapsibleSectionState";
 import { useDataLoader } from "@/hooks/useDataLoader";
+import { DateRangePickerState } from "../../_interfaces/dateRangePickerState";
 
 // #region Константы отображения
 const OUTER_GRID = "180px 1fr";
@@ -38,7 +39,7 @@ const GROUP_HEADERS: GridColumn[] = [
   {
     key: "paymentId",
     title: "ID платежа",
-    width: "240px",
+    width: "160px",
   },
   {
     key: "date",
@@ -48,12 +49,12 @@ const GROUP_HEADERS: GridColumn[] = [
   {
     key: "way",
     title: "Канал",
-    width: "170px",
+    width: "150px",
   },
   {
     key: "counterparty",
     title: "Инициатор",
-    width: "120px",
+    width: "150px",
   },
 ];
 
@@ -61,25 +62,25 @@ const GROUP_COLUMNS: GroupColumn[] = [
   {
     key: "paymentId",
     title: "ID платежа",
-    width: "230px",
+    width: "150px",
     render: (p) => p.paymentId,
   },
   {
     key: "date",
     title: "Дата",
-    width: "160px",
+    width: "150px",
     render: (p) => (p.processedOn ? p.processedOn.toLocaleDateString() : "—"),
   },
   {
     key: "way",
     title: "Канал",
-    width: "160px",
+    width: "150px",
     render: (p) => getPaymentWayTypeLabel(p.paymentWayType),
   },
   {
     key: "counterparty",
     title: "Инициатор",
-    width: "120px",
+    width: "150px",
     render: (p) => getCounterpartyTypeLabel(p.counterpartyType),
   },
 ];
@@ -90,25 +91,29 @@ export default function DoubleSendPayments() {
   const [sectionState, setSectionState] =
     useSessionStorage<CollapsibleSectionState>(
       `${COLLAPSIBLE_SECTION_STORAGE_KEY}_DoubleSendPayments}`,
-      { isOpen: false },
+      { isOpen: false, dateRangePickerState: null },
     );
 
   const {
     data: doubleSendPayments,
     dataLoadState,
     refresh,
-  } = useDataLoader<DoubleSendPaymentsDataDto, [boolean]>({
-    fetcher: async (isForced: boolean) => {
-      const endDate = new Date("2025-12-31");
-      const fromDate = new Date(endDate);
-      fromDate.setDate(endDate.getDate() - 30);
+  } = useDataLoader<
+    DoubleSendPaymentsDataDto,
+    [boolean, DateRangePickerState | null]
+  >({
+    fetcher: async (
+      isForced: boolean,
+      dateRange: DateRangePickerState | null,
+    ) => {
+      if (!dateRange?.startDate || !dateRange?.endDate) return [];
 
       const response = await httpClient.get<DoubleSendPaymentsApiResponse[]>(
         ApiPaymentsEndpoint + GetDoubleSendPaymentEndpoint,
         {
           params: {
-            StartDate: fromDate.toISOString(),
-            EndDate: endDate.toISOString(),
+            StartDate: dateRange.startDate,
+            EndDate: dateRange.endDate,
             IsForced: isForced,
           },
         },
@@ -120,12 +125,16 @@ export default function DoubleSendPayments() {
     },
   });
 
-  // грузим данные только если секция открыта
+  // грузим данные, только если секция открыта
   useEffect(() => {
     if (sectionState.isOpen && doubleSendPayments === null) {
-      refresh(false);
+      refresh(false, sectionState.dateRangePickerState);
     }
   }, [sectionState, doubleSendPayments, refresh]);
+
+  const onRefresh = (updateDatePickerState: DateRangePickerState | null) => {
+    refresh(true, updateDatePickerState);
+  };
 
   // #region Рендер
   return (
@@ -135,7 +144,7 @@ export default function DoubleSendPayments() {
       tooltipText="Успешные платежи выдачи средств, проведенные дважды по одному номеру договора"
       emptyText="Нет задвоенных платежей выдачи"
       errorText="Не удалось загрузить данные"
-      onRefresh={() => refresh(true)}
+      onRefresh={onRefresh}
       sectionState={sectionState}
       setSectionState={(s) => setSectionState(s)}
     >
