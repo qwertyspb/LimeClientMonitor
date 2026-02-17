@@ -1,9 +1,7 @@
-﻿using AutoMapper;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Primitives;
 using Monitor.Common.Constants;
 using Monitor.Common.Enums;
-using Monitor.Core;
 
 namespace Monitor.API.Controllers;
 

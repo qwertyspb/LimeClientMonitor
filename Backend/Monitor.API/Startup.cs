@@ -1,6 +1,7 @@
 ﻿using FluentValidation;
 using Monitor.API.Mappers;
 using Monitor.API.Middlewares;
+using Monitor.API.Services;
 using Monitor.Common.Constants;
 using Monitor.Core;
 using Monitor.Core.Factories;
@@ -63,6 +64,8 @@ public class Startup(IConfiguration configuration)
         });
 
         services.AddAutoMapper(x => x.AddProfile<MappingProfile>());
+
+        services.AddSingleton<ResponseCacher>();
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
