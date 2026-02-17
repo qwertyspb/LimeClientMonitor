@@ -10,7 +10,7 @@ import {
   ApiPdnEndpoint,
   GetProductsAppliedToApprovalsWithoutPdnRequestEndpoint,
 } from "@/constants/endpoint-constants";
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import {
   ProductsAppliedToApprovalsWithoutPdnDataDto,
   ProductsAppliedToApprovalsWithoutPdnRequestApiResponse,
@@ -30,7 +30,7 @@ const PAYMENT_ROW_HEIGHT = 32;
 const LONE_HEADERS: GridColumn[] = [
   { key: "productId", title: "ID продукта", width: "180px" },
   { key: "applicationId", title: "ID заявки", width: "180px" },
-  { key: "productCreatedOn", title: "Дата создания продукта", width: "180px" },
+  { key: "productCreatedOn", title: "Создание продукта", width: "180px" },
   { key: "pdnRequestId", title: "ID запроса ПДН", width: "180px" },
 ];
 
@@ -43,18 +43,8 @@ export default function ProductsAppliedToApprovalsNoPdnRequests() {
       { isOpen: false, dateRangePickerState: null },
     );
 
-  const {
-    data: productsWithApprovalsNoRequest,
-    dataLoadState,
-    refresh,
-  } = useDataLoader<
-    ProductsAppliedToApprovalsWithoutPdnDataDto,
-    [boolean, DateRangePickerState | null]
-  >({
-    fetcher: async (
-      isForced: boolean,
-      dateRange: DateRangePickerState | null,
-    ) => {
+  const fetchData = useCallback(
+    async (isForced: boolean, dateRange: DateRangePickerState | null) => {
       if (!dateRange?.startDate || !dateRange?.endDate) return [];
 
       const response = await httpClient.get<
@@ -74,6 +64,18 @@ export default function ProductsAppliedToApprovalsNoPdnRequests() {
         new ProductsAppliedToApprovalsWithoutPdnRequestConverter(item).map(),
       );
     },
+    [],
+  );
+
+  const {
+    data: productsWithApprovalsNoRequest,
+    dataLoadState,
+    refresh,
+  } = useDataLoader<
+    ProductsAppliedToApprovalsWithoutPdnDataDto,
+    [boolean, DateRangePickerState | null]
+  >({
+    fetcher: fetchData,
   });
 
   // грузим данные, только если секция открыта

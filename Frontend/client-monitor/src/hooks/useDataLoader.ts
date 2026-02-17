@@ -34,7 +34,7 @@ export function useDataLoader<T, Args extends any[] = any[]>({
         setIsLoading(false);
       }
     },
-    [fetcher, isLoading],
+    [fetcher],
   );
 
   let dataLoadState: DataLoadState;
