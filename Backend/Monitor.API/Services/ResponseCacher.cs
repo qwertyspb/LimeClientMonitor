@@ -4,6 +4,7 @@ using Newtonsoft.Json;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.IdentityModel.Tokens;
 
 namespace Monitor.API.Services;
 
@@ -23,13 +24,10 @@ public class ResponseCacher(IDistributedCache cache)
 
         if (!isForced)
         {
-            var cached = await cache.GetAsync(key, token);
+            var cached = await cache.GetString(key, token); 
 
-            if (cached?.Length > 0)
-            {
-                var cachedResult = Encoding.UTF8.GetString(cached);
-                return JsonConvert.DeserializeObject<TResponse>(cachedResult);
-            }
+            if (!cached.IsNullOrEmpty())
+                return JsonConvert.DeserializeObject<TResponse>(cached);
         }
 
         var result = await fetch();
@@ -37,10 +35,7 @@ public class ResponseCacher(IDistributedCache cache)
         if (result.IsFailure)
             return result;
 
-        var options = new DistributedCacheEntryOptions
-            { AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(ttlInMinutes) };
-        var data = Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(result.Value));
-        await cache.SetAsync(key, data, options, token);
+        await cache.SetString(key, result.Value, TimeSpan.FromMinutes(ttlInMinutes), token);
 
         return result;
     }
