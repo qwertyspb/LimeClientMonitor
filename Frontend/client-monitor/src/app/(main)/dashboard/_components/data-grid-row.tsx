@@ -1,6 +1,6 @@
 import { Box } from "@chakra-ui/react";
-import { DataGridRowProps } from "../_interfaces/dataGridRowProps";
 import { GroupedCells } from "./grouped-cells";
+import { DataGridRowProps } from "../_interfaces/dataGridRowProps";
 
 export function DataGridRow<TGroup>({
   loneValue,

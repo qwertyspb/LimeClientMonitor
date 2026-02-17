@@ -94,7 +94,10 @@ export default function Sidebar({ items }: SidebarProps) {
                   _hover={{ textDecoration: "none", bg: sidebarHoverOnBgColor }}
                 >
                   {!sidebarState.isOpen ? (
-                    <Tooltip content={label}>
+                    <Tooltip
+                      content={label}
+                      positioning={{ placement: "right" }}
+                    >
                       <Icon size={sidebarHideIconSize} />
                     </Tooltip>
                   ) : (

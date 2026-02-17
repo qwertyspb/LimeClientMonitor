@@ -92,9 +92,9 @@ export default function ProductsAppliedToApprovalsNoPdnRequests() {
   // #region Рендер
   return (
     <CollapsibleDataSection
-      title="Продукты без запроса ПДН (Примененные к одобрениям)"
+      title="Продукты без ПДН (Примененные к одобрениям)"
       dataLoadState={dataLoadState}
-      tooltipText="Продукты, которые были применены к одобрениям, но по которым не был сформирован зарпос на рачет ПДН"
+      tooltipText="Продукты, которые были применены к одобрениям, но по которым не был рассчитан ПДН"
       emptyText="Нет продуктов без рассчитанного ПДН"
       errorText="Не удалось загрузить данные"
       onRefresh={onRefresh}

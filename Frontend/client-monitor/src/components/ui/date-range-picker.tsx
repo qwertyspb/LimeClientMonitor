@@ -51,6 +51,7 @@ export default function DateRangePicker({
           Дата начала
         </Text>
         <DatePicker
+          preventOpenOnFocus
           selected={startDate}
           onChange={(date: Date | null) => {
             setStartDate(date);
