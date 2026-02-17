@@ -10,7 +10,7 @@ import {
 import { httpClient } from "@/httpClients/httpClient";
 import {
   ApiPaymentsEndpoint,
-  GetDoubleSendPaymentEndpoint,
+  GetDoubleSendPaymentsEndpoint,
 } from "@/constants/endpoint-constants";
 import { CollapsibleDataSection } from "../../_components/collapsible-data-section";
 import { getCounterpartyTypeLabel } from "@/enums/CounterpartyType";
@@ -109,7 +109,7 @@ export default function DoubleSendPayments() {
       if (!dateRange?.startDate || !dateRange?.endDate) return [];
 
       const response = await httpClient.get<DoubleSendPaymentsApiResponse[]>(
-        ApiPaymentsEndpoint + GetDoubleSendPaymentEndpoint,
+        ApiPaymentsEndpoint + GetDoubleSendPaymentsEndpoint,
         {
           params: {
             StartDate: dateRange.startDate,

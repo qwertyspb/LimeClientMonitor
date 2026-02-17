@@ -3,30 +3,35 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Monitor.API.Extensions;
 using Monitor.API.Models;
+using Monitor.API.Services;
+using Monitor.Core;
 using Monitor.Domain.Requests;
+using Monitor.Domain.Responses.Payments;
 using Swashbuckle.AspNetCore.Annotations;
 
 namespace Monitor.API.Controllers;
 
 [Route("[controller]")]
-public class PaymentsController(IMediator mediator, IMapper mapper, 
+public class PaymentsController(IMediator mediator, IMapper mapper, ResponseCacher cacher,
     IConfiguration config) : MonitorBaseController(config)
 {
     [HttpGet]
     [Route("[action]")]
     [SwaggerResponse(200, Type = typeof(DoubleSendPaymentsApiResponse[]))]
     [SwaggerResponse(400)]
-    public async Task<IActionResult> GetDoubleSendPayment(
+    public async Task<IActionResult> GetDoubleSendPayments(
         [FromQuery] DoubleSendPaymentsApiRequest model, CancellationToken token)
     {
-        var request = new DoubleSendPaymentsRequest(ConnectionString)
-        {
-            StartDate = model.StartDate,
-            EndDate = model.EndDate
-        };
-
-        var result = await mediator.Send(request, token);
+        var result = await cacher.GetFromCacheOrFetch(new { model.StartDate, model.EndDate },
+            model.IsForced, Fetch, token);
 
         return result.Result(mapper.Map<DoubleSendPaymentsApiResponse[]>);
+
+        Task<Result<DoubleSendPaymentsResponse[]>> Fetch() =>
+            mediator.Send(new DoubleSendPaymentsRequest(ConnectionString)
+            {
+                StartDate = model.StartDate,
+                EndDate = model.EndDate
+            }, token);
     }
 }

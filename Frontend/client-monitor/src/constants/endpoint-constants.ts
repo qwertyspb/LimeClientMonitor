@@ -1,5 +1,5 @@
 export const ApiPaymentsEndpoint = "/Payments";
-export const GetDoubleSendPaymentEndpoint = "/GetDoubleSendPayment";
+export const GetDoubleSendPaymentsEndpoint = "/GetDoubleSendPayments";
 
 export const ApiReceiptsEndpoint = "/receipts";
 
