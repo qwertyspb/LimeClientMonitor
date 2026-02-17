@@ -1,0 +1,52 @@
+services:
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sqlserver
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=YourStrong@Passw0rd
+    ports:
+      - "1433:1433"
+    networks:
+      - monitor-network
+    volumes:
+      - sql_data:/var/opt/mssql
+
+  redis:
+    image: redis:7
+    container_name: redis
+    command: >
+      redis-server --requirepass YourStrong@Passw0rd
+    ports:
+      - "6379:6379"
+    networks:
+      - monitor-network
+    volumes:
+      - redis_data:/data
+
+  monitorapi:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    container_name: monitorapi
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__LimeData=Server=sqlserver;Database=Borneo;User Id=sa;Password=YourStrong@Passw0rd;Encrypt=False;
+      - ConnectionStrings__KongaData=Server=sqlserver;Database=KongaBorneo;User Id=sa;Password=YourStrong@Passw0rd;Encrypt=False;
+      - ConnectionStrings__RedisConnection=redis:6379,password=YourStrong@Passw0rd
+      - ConnectionStrings__FrontendConnection=http://localhost:3000
+    depends_on:
+      - sqlserver
+      - redis
+    ports:
+      - "5238:8080"
+    networks:
+      - monitor-network
+
+networks:
+  monitor-network:
+
+volumes:
+  sql_data:
+  redis_data:

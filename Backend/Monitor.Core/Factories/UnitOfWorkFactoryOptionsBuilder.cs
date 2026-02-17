@@ -14,7 +14,14 @@ public class UnitOfWorkFactoryOptionsBuilder
         _options.Add(contextName, connectionString =>
         {
             var optBuilder = new DbContextOptionsBuilder<TContext>()
-                .UseSqlServer(connectionString, opt => opt.CommandTimeout(300));
+                .UseSqlServer(connectionString, opt =>
+                {
+                    opt.CommandTimeout(300);
+                    opt.EnableRetryOnFailure(
+                        maxRetryCount: 5,
+                        maxRetryDelay: TimeSpan.FromSeconds(10),
+                        errorNumbersToAdd: null);
+                });
 
             var context = (TContext)Activator.CreateInstance(typeof(TContext), optBuilder.Options);
 
