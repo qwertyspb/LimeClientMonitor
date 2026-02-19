@@ -39,7 +39,7 @@ public class PdnController(IMediator mediator, IMapper mapper, ResponseCacher ca
     [Route("[action]")]
     [SwaggerResponse(200, Type = typeof(ProductsAppliedToApprovalsWithoutPdnApiResponse[]))]
     [SwaggerResponse(400)]
-    public async Task<IActionResult> GetProductsAppliedToApprovalsWithoutPdnRequest(
+    public async Task<IActionResult> GetProductsAppliedToApprovalsWithoutPdn(
         [FromQuery] ProductsAppliedToApprovalsWithoutPdnApiRequest model, CancellationToken token)
     {
         var result =
@@ -49,6 +49,26 @@ public class PdnController(IMediator mediator, IMapper mapper, ResponseCacher ca
 
         Task<Result<ProductsAppliedToApprovalsWithoutPdnResponse[]>> Fetch() =>
             mediator.Send(new ProductsAppliedToApprovalsWithoutPdnRequest(ConnectionString)
+            {
+                StartDate = model.StartDate,
+                EndDate = model.EndDate
+            }, token);
+    }
+
+    [HttpGet]
+    [Route("[action]")]
+    [SwaggerResponse(200, Type = typeof(ProductsWithoutPdnApiResponse))]
+    [SwaggerResponse(400)]
+    public async Task<IActionResult> GetProductsWithoutPdn(
+        [FromQuery] ProductsWithoutPdnApiRequest model, CancellationToken token)
+    {
+        var result =
+            await cacher.GetFromCacheOrFetch(new { model.StartDate, model.EndDate }, model.IsForced, Fetch, token);
+
+        return result.Result(mapper.Map<ProductsWithoutPdnApiResponse>);
+
+        Task<Result<ProductsWithoutPdnResponse>> Fetch() =>
+            mediator.Send(new ProductsWithoutPdnRequest(ConnectionString)
             {
                 StartDate = model.StartDate,
                 EndDate = model.EndDate

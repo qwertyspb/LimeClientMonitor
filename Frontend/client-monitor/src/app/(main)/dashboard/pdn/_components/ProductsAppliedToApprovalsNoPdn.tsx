@@ -8,13 +8,13 @@ import { DateRangePickerState } from "../../_interfaces/dateRangePickerState";
 import { httpClient } from "@/httpClients/httpClient";
 import {
   ApiPdnEndpoint,
-  GetProductsAppliedToApprovalsWithoutPdnRequestEndpoint,
+  GetProductsAppliedToApprovalsWithoutPdnEndpoint,
 } from "@/constants/endpoint-constants";
 import { useCallback, useEffect } from "react";
 import {
   ProductsAppliedToApprovalsWithoutPdnDto,
-  ProductsAppliedToApprovalsWithoutPdnRequestApiResponse,
-  ProductsAppliedToApprovalsWithoutPdnRequestConverter,
+  ProductsAppliedToApprovalsWithoutPdnApiResponse,
+  ProductsAppliedToApprovalsWithoutPdnConverter,
 } from "../_interfaces/ProductsAppliedToApprovalsWithoutPdnRequestApiResponse";
 import { CollapsibleDataSection } from "../../_components/collapsible-data-section";
 import { DataGridHeader } from "../../_components/data-grid-header";
@@ -37,10 +37,10 @@ const LONE_HEADERS: GridColumn[] = [
 
 // #endregion
 
-export default function ProductsAppliedToApprovalsNoPdnRequests() {
+export default function ProductsAppliedToApprovalsNoPdn() {
   const [sectionState, setSectionState] =
     useSessionStorage<CollapsibleSectionState>(
-      `${COLLAPSIBLE_SECTION_STORAGE_KEY}_ProductsAppliedToApprovalsNoPdnRequests}`,
+      `${COLLAPSIBLE_SECTION_STORAGE_KEY}_ProductsAppliedToApprovalsNoPdn`,
       { isOpen: false, dateRangePickerState: null },
     );
 
@@ -49,9 +49,9 @@ export default function ProductsAppliedToApprovalsNoPdnRequests() {
       if (!dateRange?.startDate || !dateRange?.endDate) return [];
 
       const response = await httpClient.get<
-        ProductsAppliedToApprovalsWithoutPdnRequestApiResponse[]
+        ProductsAppliedToApprovalsWithoutPdnApiResponse[]
       >(
-        ApiPdnEndpoint + GetProductsAppliedToApprovalsWithoutPdnRequestEndpoint,
+        ApiPdnEndpoint + GetProductsAppliedToApprovalsWithoutPdnEndpoint,
         {
           params: {
             StartDate: dateRange.startDate,
@@ -62,18 +62,18 @@ export default function ProductsAppliedToApprovalsNoPdnRequests() {
       );
 
       return response.data.map((item) =>
-        new ProductsAppliedToApprovalsWithoutPdnRequestConverter(item).map(),
+        new ProductsAppliedToApprovalsWithoutPdnConverter(item).map(),
       );
     },
     [],
   );
 
   const {
-    data: productsWithApprovalsNoRequest,
+    data: productsWithApprovalsNoPdn,
     dataLoadState,
     refresh,
   } = useDataLoader<
-    ProductsAppliedToApprovalsWithoutPdnDto,
+    ProductsAppliedToApprovalsWithoutPdnDto[],
     [boolean, DateRangePickerState | null]
   >({
     fetcher: fetchData,
@@ -81,10 +81,10 @@ export default function ProductsAppliedToApprovalsNoPdnRequests() {
 
   // грузим данные, только если секция открыта
   useEffect(() => {
-    if (sectionState.isOpen && productsWithApprovalsNoRequest === null) {
+    if (sectionState.isOpen && productsWithApprovalsNoPdn === null) {
       refresh(false, sectionState.dateRangePickerState);
     }
-  }, [sectionState, productsWithApprovalsNoRequest, refresh]);
+  }, [sectionState, productsWithApprovalsNoPdn, refresh]);
 
   const onRefresh = (updateDatePickerState: DateRangePickerState | null) => {
     refresh(true, updateDatePickerState);
@@ -108,7 +108,7 @@ export default function ProductsAppliedToApprovalsNoPdnRequests() {
         columnGap={COLUMN_GAP}
       />
       <DataGridBox>
-        {productsWithApprovalsNoRequest?.map((item) => (
+        {productsWithApprovalsNoPdn?.map((item) => (
           <Box
             key={item.productId}
             display="grid"
@@ -121,6 +121,7 @@ export default function ProductsAppliedToApprovalsNoPdnRequests() {
             mb={2}
             borderBottom="1px solid"
             borderColor="gray.600"
+            _last={{ borderBottom: "none" }}
             pb={2}
           >
             <Text>{item.productId}</Text>

@@ -37,7 +37,7 @@ const LONE_HEADERS: GridColumn[] = [
 export default function ProductsNotAppliedToApprovals() {
   const [sectionState, setSectionState] =
     useSessionStorage<CollapsibleSectionState>(
-      `${COLLAPSIBLE_SECTION_STORAGE_KEY}_ProductsNotAppliedToApprovals}`,
+      `${COLLAPSIBLE_SECTION_STORAGE_KEY}_ProductsNotAppliedToApprovals`,
       { isOpen: false, dateRangePickerState: null },
     );
 
@@ -67,7 +67,7 @@ export default function ProductsNotAppliedToApprovals() {
     dataLoadState,
     refresh,
   } = useDataLoader<
-    ProductsNotAppliedToApprovalsDto,
+    ProductsNotAppliedToApprovalsDto[],
     [boolean, DateRangePickerState | null]
   >({
     fetcher: fetchData,
@@ -115,6 +115,7 @@ export default function ProductsNotAppliedToApprovals() {
             mb={2}
             borderBottom="1px solid"
             borderColor="gray.600"
+            _last={{ borderBottom: "none" }}
             pb={2}
           >
             <Text>{item.productId}</Text>

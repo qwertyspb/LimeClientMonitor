@@ -90,7 +90,7 @@ const GROUP_COLUMNS: GroupColumn[] = [
 export default function DoubleSendPayments() {
   const [sectionState, setSectionState] =
     useSessionStorage<CollapsibleSectionState>(
-      `${COLLAPSIBLE_SECTION_STORAGE_KEY}_DoubleSendPayments}`,
+      `${COLLAPSIBLE_SECTION_STORAGE_KEY}_DoubleSendPayments`,
       { isOpen: false, dateRangePickerState: null },
     );
 
@@ -121,7 +121,7 @@ export default function DoubleSendPayments() {
     dataLoadState,
     refresh,
   } = useDataLoader<
-    DoubleSendPaymentsDataDto,
+    DoubleSendPaymentsDataDto[],
     [boolean, DateRangePickerState | null]
   >({
     fetcher: fetchData,

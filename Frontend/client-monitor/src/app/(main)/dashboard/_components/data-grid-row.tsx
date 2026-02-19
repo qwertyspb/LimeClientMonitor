@@ -23,13 +23,13 @@ export function DataGridRow<TGroup>({
         {loneValue}
       </Box>
 
-      <GroupedCells
+      {groupItems?.length > 0 && <GroupedCells
         items={groupItems}
         columns={groupColumns}
         rowHeight={rowHeight}
         maxVisibleRows={visibleRows}
         columnGap={columnGap}
-      />
+      />}
     </Box>
   );
 }

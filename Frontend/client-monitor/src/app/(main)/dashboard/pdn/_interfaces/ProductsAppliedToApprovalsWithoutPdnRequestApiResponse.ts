@@ -1,17 +1,17 @@
-export interface ProductsAppliedToApprovalsWithoutPdnRequestApiResponse {
+export interface ProductsAppliedToApprovalsWithoutPdnApiResponse {
   productId: number;
   productCreatedOn: string;
   applicationId: number;
   pdnRequestId: number | null;
 }
 
-export class ProductsAppliedToApprovalsWithoutPdnRequestConverter {
+export class ProductsAppliedToApprovalsWithoutPdnConverter {
   productId: number;
   productCreatedOn: string;
   applicationId: number;
   pdnRequestId: number | null;
 
-  constructor(data: ProductsAppliedToApprovalsWithoutPdnRequestApiResponse) {
+  constructor(data: ProductsAppliedToApprovalsWithoutPdnApiResponse) {
     this.productId = data.productId;
     this.productCreatedOn = data.productCreatedOn;
     this.applicationId = data.applicationId;
