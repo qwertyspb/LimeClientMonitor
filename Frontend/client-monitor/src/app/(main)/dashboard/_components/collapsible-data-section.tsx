@@ -107,9 +107,16 @@ export function CollapsibleDataSection({
             >
               <LuChevronRight />
             </Collapsible.Indicator>
-            <Text mb="1px" whiteSpace="nowrap" flexShrink={0}>
-              {title}
-            </Text>
+            <Box minW={0} maxW={{ base: "250px", md: "100%" }}>
+              <Text
+                mb="1px"
+                overflow={{ base: "hidden", md: "visible" }}
+                whiteSpace={{ base: "nowrap", md: "normal" }}
+                textOverflow={{ base: "ellipsis", md: "clip" }}
+              >
+                {title}
+              </Text>
+            </Box>
           </Collapsible.Trigger>
 
           {tooltipText && (

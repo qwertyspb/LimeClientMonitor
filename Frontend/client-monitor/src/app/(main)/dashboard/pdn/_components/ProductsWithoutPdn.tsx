@@ -21,6 +21,7 @@ import {
   ProductsWithoutPdnConverter,
   ProductsWithoutPdnDto,
 } from "../_interfaces/ProductsWithoutPdnApiResponse";
+import { PoundSterling } from "lucide-react";
 
 // #region Константы отображения
 const OUTER_GRID = "180px 1fr";
@@ -86,6 +87,8 @@ export default function ProductsWithoutPdn() {
     [boolean, DateRangePickerState | null]
   >({
     fetcher: fetchData,
+    isEmpty: (data: ProductsWithoutPdnDto | null) =>
+      data === null || data.count <= 0,
   });
 
   // грузим данные, только если секция открыта
@@ -102,10 +105,10 @@ export default function ProductsWithoutPdn() {
   // #region Рендер
   return (
     <CollapsibleDataSection
-      title="Продукты без ПДН"
+      title="Продукты без ПДН (Все)"
       dataLoadState={dataLoadState}
       tooltipText="Продукты, по которым не был рассчитан ПДН"
-      emptyText="Нет  продуктов без ПДН"
+      emptyText="Нет продуктов без ПДН"
       errorText="Не удалось загрузить данные"
       onRefresh={onRefresh}
       sectionState={sectionState}

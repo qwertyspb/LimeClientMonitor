@@ -9,10 +9,12 @@ export enum DataLoadState {
 
 interface UseDataLoaderProps<T, Args extends any[] = any[]> {
   fetcher: (...args: Args) => Promise<T>;
+  isEmpty?: (data: T | null) => boolean;
 }
 
 export function useDataLoader<T, Args extends any[] = any[]>({
   fetcher,
+  isEmpty,
 }: UseDataLoaderProps<T, Args>) {
   const [data, setData] = useState<T | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -43,6 +45,7 @@ export function useDataLoader<T, Args extends any[] = any[]>({
   else if (isLoading) dataLoadState = DataLoadState.Loading;
   else if (
     data === null ||
+    isEmpty?.(data ?? null) ||
     (typeof data === "object" && Object.keys(data).length === 0)
   )
     dataLoadState = DataLoadState.Empty;
