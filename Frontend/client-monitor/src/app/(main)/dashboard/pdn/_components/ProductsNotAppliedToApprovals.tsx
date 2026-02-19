@@ -5,8 +5,15 @@ import { COLLAPSIBLE_SECTION_STORAGE_KEY } from "@/constants/design/storage-cons
 import { useCallback, useEffect } from "react";
 import { DateRangePickerState } from "../../_interfaces/dateRangePickerState";
 import { httpClient } from "@/httpClients/httpClient";
-import { ProductsNotAppliedToApprovalsApiResponse, ProductsNotAppliedToApprovalsConverter, ProductsNotAppliedToApprovalsDto } from "../_interfaces/ProductsNotAppliedToApprovalsApiResponse";
-import { ApiPdnEndpoint, GetProductsNotAppliedToApprovalsEndpoint } from "@/constants/endpoint-constants";
+import {
+  ProductsNotAppliedToApprovalsApiResponse,
+  ProductsNotAppliedToApprovalsConverter,
+  ProductsNotAppliedToApprovalsDto,
+} from "../_interfaces/ProductsNotAppliedToApprovalsApiResponse";
+import {
+  ApiPdnEndpoint,
+  GetProductsNotAppliedToApprovalsEndpoint,
+} from "@/constants/endpoint-constants";
 import { useDataLoader } from "@/hooks/useDataLoader";
 import { CollapsibleDataSection } from "../../_components/collapsible-data-section";
 import { DataGridHeader } from "../../_components/data-grid-header";
@@ -40,16 +47,13 @@ export default function ProductsNotAppliedToApprovals() {
 
       const response = await httpClient.get<
         ProductsNotAppliedToApprovalsApiResponse[]
-      >(
-        ApiPdnEndpoint + GetProductsNotAppliedToApprovalsEndpoint,
-        {
-          params: {
-            StartDate: dateRange.startDate,
-            EndDate: dateRange.endDate,
-            IsForced: isForced,
-          },
+      >(ApiPdnEndpoint + GetProductsNotAppliedToApprovalsEndpoint, {
+        params: {
+          StartDate: dateRange.startDate,
+          EndDate: dateRange.endDate,
+          IsForced: isForced,
         },
-      );
+      });
 
       return response.data.map((item) =>
         new ProductsNotAppliedToApprovalsConverter(item).map(),
@@ -109,6 +113,9 @@ export default function ProductsNotAppliedToApprovals() {
             textAlign="center"
             minH={`${PAYMENT_ROW_HEIGHT}px`}
             mb={2}
+            borderBottom="1px solid"
+            borderColor="gray.600"
+            pb={2}
           >
             <Text>{item.productId}</Text>
             <Text>{item.applicationId}</Text>

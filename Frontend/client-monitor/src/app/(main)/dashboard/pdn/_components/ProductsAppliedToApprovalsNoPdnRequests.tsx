@@ -21,6 +21,7 @@ import { DataGridHeader } from "../../_components/data-grid-header";
 import { DataGridBox } from "../../_components/data-grid-box";
 import { Box, Text } from "@chakra-ui/react";
 import { GridColumn } from "../../_interfaces/gridColumn";
+import { borderColor } from "@/constants/design/common-design-constants";
 
 // #region Константы отображения
 const SIMPLE_GRID = "180px 180px 180px 180px";
@@ -118,6 +119,9 @@ export default function ProductsAppliedToApprovalsNoPdnRequests() {
             textAlign="center"
             minH={`${PAYMENT_ROW_HEIGHT}px`}
             mb={2}
+            borderBottom="1px solid"
+            borderColor="gray.600"
+            pb={2}
           >
             <Text>{item.productId}</Text>
             <Text>{item.applicationId}</Text>
