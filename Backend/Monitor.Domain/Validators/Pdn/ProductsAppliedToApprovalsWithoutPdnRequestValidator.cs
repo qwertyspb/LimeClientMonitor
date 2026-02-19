@@ -11,6 +11,6 @@ public class
     public ProductsAppliedToApprovalsWithoutPdnRequestValidator()
     {
         RuleFor(x => x)
-            .SetValidator(new DatePeriodValidator(TimeSpan.FromDays(32)));
+            .SetValidator(new DatePeriodValidator());
     }
 }

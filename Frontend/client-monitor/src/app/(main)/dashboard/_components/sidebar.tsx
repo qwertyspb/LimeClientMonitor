@@ -17,8 +17,6 @@ import {
 } from "@/constants/design/sidebar-design-constants";
 import { Tooltip } from "@/components/ui/tooltip";
 import { SidebarState } from "../_interfaces/sidebarState";
-import { SIDEBAR_STORAGE_KEY } from "@/constants/design/storage-constants";
-import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useHydrated } from "@/hooks/useHydrated";
 
 export interface SidebarItem {
@@ -29,15 +27,15 @@ export interface SidebarItem {
 
 interface SidebarProps {
   items: SidebarItem[];
-  collapsed?: boolean;
+  sidebarState: SidebarState;
+  setSidebarState: (state: SidebarState) => void;
 }
 
-export default function Sidebar({ items }: SidebarProps) {
-  const [sidebarState, setSidebarState] = useLocalStorage<SidebarState>(
-    SIDEBAR_STORAGE_KEY,
-    { isOpen: true },
-  );
-
+export default function Sidebar({
+  items,
+  sidebarState,
+  setSidebarState,
+}: SidebarProps) {
   // Пока не загрузили состояние — ничего не показываем
   const hydrated = useHydrated();
   if (!hydrated || sidebarState === null) return null;
@@ -47,16 +45,19 @@ export default function Sidebar({ items }: SidebarProps) {
 
   return (
     <Box
-      flex={`0 0 ${width}`}
+      position="fixed"
+      top="0"
+      left="0"
+      w={width}
       h="100vh"
-      p={4}
       borderRight="2px solid"
       borderColor={borderColor}
       bg={sidebarBgColor}
       transition="width 0.25s ease"
+      zIndex={1000}
     >
-      <Flex direction="column" h="100%">
-        <Stack gap={1} mt={-3} ml={-2}>
+      <Flex direction="column" h="100%" p={3}>
+        <Stack gap={1} mt={-3} ml={-1}>
           {/* Header */}
           <Stack direction="row" align="center">
             <SidebarBox display="flex" width="auto">
@@ -94,7 +95,10 @@ export default function Sidebar({ items }: SidebarProps) {
                   _hover={{ textDecoration: "none", bg: sidebarHoverOnBgColor }}
                 >
                   {!sidebarState.isOpen ? (
-                    <Tooltip content={label}>
+                    <Tooltip
+                      content={label}
+                      positioning={{ placement: "right" }}
+                    >
                       <Icon size={sidebarHideIconSize} />
                     </Tooltip>
                   ) : (

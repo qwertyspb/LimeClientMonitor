@@ -1,7 +1,7 @@
 "use client";
 
 import { Text } from "@chakra-ui/react";
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import {
   DoubleSendPaymentsApiResponse,
   DoubleSendPaymentsConverter,
@@ -90,22 +90,12 @@ const GROUP_COLUMNS: GroupColumn[] = [
 export default function DoubleSendPayments() {
   const [sectionState, setSectionState] =
     useSessionStorage<CollapsibleSectionState>(
-      `${COLLAPSIBLE_SECTION_STORAGE_KEY}_DoubleSendPayments}`,
+      `${COLLAPSIBLE_SECTION_STORAGE_KEY}_DoubleSendPayments`,
       { isOpen: false, dateRangePickerState: null },
     );
 
-  const {
-    data: doubleSendPayments,
-    dataLoadState,
-    refresh,
-  } = useDataLoader<
-    DoubleSendPaymentsDataDto,
-    [boolean, DateRangePickerState | null]
-  >({
-    fetcher: async (
-      isForced: boolean,
-      dateRange: DateRangePickerState | null,
-    ) => {
+  const fetchData = useCallback(
+    async (isForced: boolean, dateRange: DateRangePickerState | null) => {
       if (!dateRange?.startDate || !dateRange?.endDate) return [];
 
       const response = await httpClient.get<DoubleSendPaymentsApiResponse[]>(
@@ -123,6 +113,18 @@ export default function DoubleSendPayments() {
         new DoubleSendPaymentsConverter(item).map(),
       );
     },
+    [],
+  );
+
+  const {
+    data: doubleSendPayments,
+    dataLoadState,
+    refresh,
+  } = useDataLoader<
+    DoubleSendPaymentsDataDto[],
+    [boolean, DateRangePickerState | null]
+  >({
+    fetcher: fetchData,
   });
 
   // грузим данные, только если секция открыта

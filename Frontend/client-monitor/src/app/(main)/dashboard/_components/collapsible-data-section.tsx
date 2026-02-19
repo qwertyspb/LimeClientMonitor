@@ -51,6 +51,7 @@ export function CollapsibleDataSection({
   errorText = "Произошла ошибка",
 }: CollapsibleDataSectionProps) {
   const [isDateRangePickerOpen, setIsDateRangePickerOpen] = useState(false);
+  const [isDateRangeValid, setIsDateRangeValid] = useState(false);
 
   let content: ReactNode;
 
@@ -73,6 +74,9 @@ export function CollapsibleDataSection({
       content = children;
       break;
   }
+
+  const shouldHighlightCalendar =
+    sectionState.isOpen && !isDateRangePickerOpen && !isDateRangeValid;
 
   const onDatePickerSubmit = (updateDatePickerState: DateRangePickerState) => {
     setSectionState({
@@ -103,9 +107,16 @@ export function CollapsibleDataSection({
             >
               <LuChevronRight />
             </Collapsible.Indicator>
-            <Text mb="1px" whiteSpace="nowrap" flexShrink={0}>
-              {title}
-            </Text>
+            <Box minW={0} maxW={{ base: "250px", md: "100%" }}>
+              <Text
+                mb="1px"
+                overflow={{ base: "hidden", md: "visible" }}
+                whiteSpace={{ base: "nowrap", md: "normal" }}
+                textOverflow={{ base: "ellipsis", md: "clip" }}
+              >
+                {title}
+              </Text>
+            </Box>
           </Collapsible.Trigger>
 
           {tooltipText && (
@@ -141,8 +152,13 @@ export function CollapsibleDataSection({
                   size="2xl"
                   aria-label="Указать даты"
                   variant="ghost"
-                  color="gray.300"
                   mt="2px"
+                  color={shouldHighlightCalendar ? "red.500" : "gray.300"}
+                  bg={
+                    shouldHighlightCalendar
+                      ? "rgba(221, 52, 33, 0.23)"
+                      : "transparent"
+                  }
                   _hover={{
                     color: "white",
                     bg: "gray.600",
@@ -159,6 +175,7 @@ export function CollapsibleDataSection({
                 <DateRangePicker
                   dateRangePickerState={sectionState.dateRangePickerState}
                   onSubmit={onDatePickerSubmit}
+                  onValidityChange={setIsDateRangeValid}
                 />
               </CustomPopover.Content>
             </CustomPopover.Root>

@@ -1,6 +1,6 @@
 import { Box } from "@chakra-ui/react";
-import { DataGridRowProps } from "../_interfaces/dataGridRowProps";
 import { GroupedCells } from "./grouped-cells";
+import { DataGridRowProps } from "../_interfaces/dataGridRowProps";
 
 export function DataGridRow<TGroup>({
   loneValue,
@@ -23,13 +23,13 @@ export function DataGridRow<TGroup>({
         {loneValue}
       </Box>
 
-      <GroupedCells
+      {groupItems?.length > 0 && <GroupedCells
         items={groupItems}
         columns={groupColumns}
         rowHeight={rowHeight}
         maxVisibleRows={visibleRows}
         columnGap={columnGap}
-      />
+      />}
     </Box>
   );
 }

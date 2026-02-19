@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 
 export enum DataLoadState {
   Loading = "loading",
@@ -8,13 +8,15 @@ export enum DataLoadState {
 }
 
 interface UseDataLoaderProps<T, Args extends any[] = any[]> {
-  fetcher: (...args: Args) => Promise<T[]>;
+  fetcher: (...args: Args) => Promise<T>;
+  isEmpty?: (data: T | null) => boolean;
 }
 
 export function useDataLoader<T, Args extends any[] = any[]>({
   fetcher,
+  isEmpty,
 }: UseDataLoaderProps<T, Args>) {
-  const [data, setData] = useState<T[] | null>(null);
+  const [data, setData] = useState<T | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(false);
 
@@ -38,9 +40,15 @@ export function useDataLoader<T, Args extends any[] = any[]>({
   );
 
   let dataLoadState: DataLoadState;
+
   if (error) dataLoadState = DataLoadState.Error;
-  else if (isLoading || data === null) dataLoadState = DataLoadState.Loading;
-  else if (data.length === 0) dataLoadState = DataLoadState.Empty;
+  else if (isLoading) dataLoadState = DataLoadState.Loading;
+  else if (
+    data === null ||
+    isEmpty?.(data ?? null) ||
+    (typeof data === "object" && Object.keys(data).length === 0)
+  )
+    dataLoadState = DataLoadState.Empty;
   else dataLoadState = DataLoadState.Success;
 
   return { data, dataLoadState, refresh: loadData };

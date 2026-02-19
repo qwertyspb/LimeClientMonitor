@@ -3,18 +3,20 @@
 import { DateRangePickerState } from "@/app/(main)/dashboard/_interfaces/dateRangePickerState";
 import { parseDateOnly, toDateOnlyString } from "@/helpers/dateStringConverter";
 import { Box, Input, Button, Flex, Text } from "@chakra-ui/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 
 export interface DateRangePickerProps {
   onSubmit: (state: DateRangePickerState) => void;
   dateRangePickerState: DateRangePickerState | null;
+  onValidityChange?: (isValid: boolean) => void;
 }
 
 export default function DateRangePicker({
   dateRangePickerState,
   onSubmit,
+  onValidityChange,
 }: DateRangePickerProps) {
   const [startDateString, setStartDateString] = useState<string | null>(
     dateRangePickerState?.startDate || null,
@@ -24,6 +26,10 @@ export default function DateRangePicker({
   );
 
   const isFormValid = startDateString && endDateString;
+
+  useEffect(() => {
+    onValidityChange?.(!!isFormValid);
+  }, [isFormValid, onValidityChange]);
 
   const onClick = () => {
     if (!isFormValid) return;
@@ -51,6 +57,7 @@ export default function DateRangePicker({
           Дата начала
         </Text>
         <DatePicker
+          preventOpenOnFocus
           selected={startDate}
           onChange={(date: Date | null) => {
             setStartDate(date);
