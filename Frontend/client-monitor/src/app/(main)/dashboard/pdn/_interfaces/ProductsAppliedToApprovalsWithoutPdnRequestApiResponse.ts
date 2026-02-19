@@ -18,7 +18,7 @@ export class ProductsAppliedToApprovalsWithoutPdnRequestConverter {
     this.pdnRequestId = data.pdnRequestId;
   }
 
-  map(): ProductsAppliedToApprovalsWithoutPdnDataDto {
+  map(): ProductsAppliedToApprovalsWithoutPdnDto {
     return {
       productId: this.productId,
       productCreatedOn: new Date(this.productCreatedOn),
@@ -28,7 +28,7 @@ export class ProductsAppliedToApprovalsWithoutPdnRequestConverter {
   }
 }
 
-export interface ProductsAppliedToApprovalsWithoutPdnDataDto {
+export interface ProductsAppliedToApprovalsWithoutPdnDto {
   productId: number;
   productCreatedOn: Date;
   applicationId: number;

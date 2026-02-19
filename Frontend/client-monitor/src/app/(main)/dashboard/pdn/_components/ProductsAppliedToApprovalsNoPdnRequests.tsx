@@ -12,7 +12,7 @@ import {
 } from "@/constants/endpoint-constants";
 import { useCallback, useEffect } from "react";
 import {
-  ProductsAppliedToApprovalsWithoutPdnDataDto,
+  ProductsAppliedToApprovalsWithoutPdnDto,
   ProductsAppliedToApprovalsWithoutPdnRequestApiResponse,
   ProductsAppliedToApprovalsWithoutPdnRequestConverter,
 } from "../_interfaces/ProductsAppliedToApprovalsWithoutPdnRequestApiResponse";
@@ -72,7 +72,7 @@ export default function ProductsAppliedToApprovalsNoPdnRequests() {
     dataLoadState,
     refresh,
   } = useDataLoader<
-    ProductsAppliedToApprovalsWithoutPdnDataDto,
+    ProductsAppliedToApprovalsWithoutPdnDto,
     [boolean, DateRangePickerState | null]
   >({
     fetcher: fetchData,
@@ -95,7 +95,7 @@ export default function ProductsAppliedToApprovalsNoPdnRequests() {
       title="Продукты без ПДН (Примененные к одобрениям)"
       dataLoadState={dataLoadState}
       tooltipText="Продукты, которые были применены к одобрениям, но по которым не был рассчитан ПДН"
-      emptyText="Нет продуктов без рассчитанного ПДН"
+      emptyText="Нет примененных продуктов без ПДН"
       errorText="Не удалось загрузить данные"
       onRefresh={onRefresh}
       sectionState={sectionState}

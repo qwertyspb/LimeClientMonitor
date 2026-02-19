@@ -7,3 +7,4 @@ export const ApiApplicationsEndpoint = "/applications";
 
 export const ApiPdnEndpoint ="/pdn";
 export const GetProductsAppliedToApprovalsWithoutPdnRequestEndpoint = "/GetProductsAppliedToApprovalsWithoutPdnRequest";
+export const GetProductsNotAppliedToApprovalsEndpoint = "/GetProductsNotAppliedToApprovals";
