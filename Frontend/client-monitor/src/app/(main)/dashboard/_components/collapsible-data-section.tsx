@@ -51,6 +51,7 @@ export function CollapsibleDataSection({
   errorText = "Произошла ошибка",
 }: CollapsibleDataSectionProps) {
   const [isDateRangePickerOpen, setIsDateRangePickerOpen] = useState(false);
+  const [isDateRangeValid, setIsDateRangeValid] = useState(false);
 
   let content: ReactNode;
 
@@ -73,6 +74,9 @@ export function CollapsibleDataSection({
       content = children;
       break;
   }
+
+  const shouldHighlightCalendar =
+    sectionState.isOpen && !isDateRangePickerOpen && !isDateRangeValid;
 
   const onDatePickerSubmit = (updateDatePickerState: DateRangePickerState) => {
     setSectionState({
@@ -141,8 +145,13 @@ export function CollapsibleDataSection({
                   size="2xl"
                   aria-label="Указать даты"
                   variant="ghost"
-                  color="gray.300"
                   mt="2px"
+                  color={shouldHighlightCalendar ? "red.500" : "gray.300"}
+                  bg={
+                    shouldHighlightCalendar
+                      ? "rgba(221, 52, 33, 0.23)"
+                      : "transparent"
+                  }
                   _hover={{
                     color: "white",
                     bg: "gray.600",
@@ -159,6 +168,7 @@ export function CollapsibleDataSection({
                 <DateRangePicker
                   dateRangePickerState={sectionState.dateRangePickerState}
                   onSubmit={onDatePickerSubmit}
+                  onValidityChange={setIsDateRangeValid}
                 />
               </CustomPopover.Content>
             </CustomPopover.Root>
