@@ -4,10 +4,10 @@ using Monitor.Core;
 using Monitor.Data.Pmt;
 using Monitor.Domain.Extensions;
 using Monitor.Domain.Helpers;
-using Monitor.Domain.Requests;
+using Monitor.Domain.Requests.Payments;
 using Monitor.Domain.Responses.Payments;
 
-namespace Monitor.Domain.Queries;
+namespace Monitor.Domain.Queries.Payments;
 
 public class DoubleSendPaymentsQuery(HandlerContext context)
     : QueryHandler<DoubleSendPaymentsRequest, Result<DoubleSendPaymentsResponse[]>>(context)
