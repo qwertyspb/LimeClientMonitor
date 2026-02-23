@@ -2,6 +2,6 @@
 
 public class ProductsWithoutPdnResponse
 {
-    public int Count { get; set; }
-    public int[] ProductIds { get; set; }
+    public int Count => ProductIds.Length;
+    public int[] ProductIds { get; set; } = [];
 }

@@ -30,8 +30,7 @@ public class ProductsWithoutPdnQuery(HandlerContext context)
 
         return new ProductsWithoutPdnResponse
         {
-            ProductIds = productIds,
-            Count = productIds.Length
+            ProductIds = productIds
         };
     }
 

@@ -25,7 +25,7 @@ import {
 // #region Константы отображения
 const OUTER_GRID = "180px 1fr";
 const COLUMN_GAP = "24px";
-const PAYMENT_ROW_HEIGHT = 32;
+const ROW_HEIGHT = 32;
 
 const LONE_HEADERS: GridColumn[] = [
   { key: "count", title: "Количество", width: "180px" },
@@ -127,8 +127,8 @@ export default function ProductsWithoutPdn() {
             groupColumns={GROUP_COLUMNS}
             outerGrid={OUTER_GRID}
             columnGap={COLUMN_GAP}
-            rowHeight={PAYMENT_ROW_HEIGHT}
-            visibleRows={2}
+            rowHeight={ROW_HEIGHT}
+            maxVisibleRows={6}
           />
         )}
       </DataGridBox>

@@ -4,6 +4,8 @@ export const GetDoubleSendPaymentsEndpoint = "/GetDoubleSendPayments";
 export const ApiReceiptsEndpoint = "/Receipts";
 export const GetPaymentsWoPrimaryReceiptsEndpoint =
   "/GetPaymentsWoPrimaryReceipts";
+  export const GetProductsWoPrimaryReceiptsEndpoint =
+  "/GetProductsWoPrimaryReceipts";
 
 export const ApiApplicationsEndpoint = "/Applications";
 

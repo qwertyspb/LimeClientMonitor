@@ -5,13 +5,14 @@ using Monitor.Data.Prd;
 using Monitor.Domain.Helpers;
 using Monitor.Domain.Requests.Pdn;
 using Monitor.Domain.Responses.Pdn;
+using Monitor.Domain.Responses.Pdn.Dto;
 
 namespace Monitor.Domain.Queries.Pdn;
 
 public class ProductsNotAppliedToApprovalsQuery(HandlerContext context)
-    : QueryHandler<ProductsNotAppliedToApprovalsRequest, Result<ProductsNotAppliedToApprovalsResponse[]>>(context)
+    : QueryHandler<ProductsNotAppliedToApprovalsRequest, Result<ProductsNotAppliedToApprovalsResponse>>(context)
 {
-    protected override async Task<Result<ProductsNotAppliedToApprovalsResponse[]>> Invoke(
+    protected override async Task<Result<ProductsNotAppliedToApprovalsResponse>> Invoke(
         ProductsNotAppliedToApprovalsRequest request, CancellationToken token)
     {
         var products = Query<Product>();
@@ -37,18 +38,19 @@ public class ProductsNotAppliedToApprovalsQuery(HandlerContext context)
         var prds = await query.ToListAsync(token);
 
         if (prds.Count is 0)
-            return Array.Empty<ProductsNotAppliedToApprovalsResponse>();
+            return new ProductsNotAppliedToApprovalsResponse();
 
-        var data = prds.Select(x => new
-        {
-            x.ProductId,
-            x.ApplicationId,
-            x.ProductCreatedOn,
-            ApprovalId = ProductCommandHelper.GetApprovalId(x.CommandSnapshot)
-        }).ToList();
-
-        return data.Where(x => x.ApprovalId.HasValue)
-            .Select(x => new ProductsNotAppliedToApprovalsResponse
+        var data = prds
+            .DistinctBy(x => x.ProductId)
+            .Select(x => new
+            {
+                x.ProductId,
+                x.ApplicationId,
+                x.ProductCreatedOn,
+                ApprovalId = ProductCommandHelper.GetApprovalId(x.CommandSnapshot)
+            })
+            .Where(x => x.ApprovalId.HasValue)
+            .Select(x => new ProductNotAppliedToApprovalDto
             {
                 ProductId = x.ProductId,
                 ApprovalId = x.ApprovalId.Value,
@@ -56,8 +58,13 @@ public class ProductsNotAppliedToApprovalsQuery(HandlerContext context)
                 ProductCreatedOn = x.ProductCreatedOn
             })
             .ToArray();
+
+        return new ProductsNotAppliedToApprovalsResponse
+        {
+            Products = data
+        };
     }
 
-    protected override Result<ProductsNotAppliedToApprovalsResponse[]> ErrorHandler(Exception e)
-        => Failure<ProductsNotAppliedToApprovalsResponse[]>(e);
+    protected override Result<ProductsNotAppliedToApprovalsResponse> ErrorHandler(Exception e)
+        => Failure<ProductsNotAppliedToApprovalsResponse>(e);
 }

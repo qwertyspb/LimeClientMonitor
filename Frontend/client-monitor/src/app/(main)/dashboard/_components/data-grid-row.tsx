@@ -9,7 +9,7 @@ export function DataGridRow<TGroup>({
   outerGrid,
   columnGap,
   rowHeight,
-  visibleRows,
+  maxVisibleRows,
 }: DataGridRowProps<TGroup>) {
   return (
     <Box
@@ -27,7 +27,7 @@ export function DataGridRow<TGroup>({
         items={groupItems}
         columns={groupColumns}
         rowHeight={rowHeight}
-        maxVisibleRows={visibleRows}
+        maxVisibleRows={maxVisibleRows}
         columnGap={columnGap}
       />}
     </Box>

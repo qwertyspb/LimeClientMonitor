@@ -5,14 +5,15 @@ using Monitor.Data.CR;
 using Monitor.Data.Prd;
 using Monitor.Domain.Requests.Pdn;
 using Monitor.Domain.Responses.Pdn;
+using Monitor.Domain.Responses.Pdn.Dto;
 
 namespace Monitor.Domain.Queries.Pdn;
 
 public class ProductsAppliedToApprovalsWithoutPdnQuery(HandlerContext context)
-    : QueryHandler<ProductsAppliedToApprovalsWithoutPdnRequest, Result<ProductsAppliedToApprovalsWithoutPdnResponse[]>>(
+    : QueryHandler<ProductsAppliedToApprovalsWithoutPdnRequest, Result<ProductsAppliedToApprovalsWithoutPdnResponse>>(
         context)
 {
-    protected override async Task<Result<ProductsAppliedToApprovalsWithoutPdnResponse[]>> Invoke(
+    protected override async Task<Result<ProductsAppliedToApprovalsWithoutPdnResponse>> Invoke(
         ProductsAppliedToApprovalsWithoutPdnRequest request, CancellationToken token)
     {
         var products = Query<Product>();
@@ -44,7 +45,7 @@ public class ProductsAppliedToApprovalsWithoutPdnQuery(HandlerContext context)
                 })
             .ToArrayAsync(token);
 
-        return queryResult
+        var data = queryResult
             .GroupBy(x => x.ProductId)
             .Select(x => new
             {
@@ -52,7 +53,7 @@ public class ProductsAppliedToApprovalsWithoutPdnQuery(HandlerContext context)
                 HasActualPdn = x.Any(y => y.HasPdn && y.IsActual)
             })
             .Where(x => !x.HasActualPdn)
-            .Select(x => new ProductsAppliedToApprovalsWithoutPdnResponse
+            .Select(x => new ProductAppliedToApprovalWithoutPdnDto
             {
                 ProductId = x.Data.ProductId,
                 ApplicationId = x.Data.ApplicationId,
@@ -60,8 +61,11 @@ public class ProductsAppliedToApprovalsWithoutPdnQuery(HandlerContext context)
                 ProductCreatedOn = x.Data.ProductCreatedOn
             })
             .ToArray();
+
+
+        return new ProductsAppliedToApprovalsWithoutPdnResponse { Products = data };
     }
 
-    protected override Result<ProductsAppliedToApprovalsWithoutPdnResponse[]> ErrorHandler(Exception e)
-        => Failure<ProductsAppliedToApprovalsWithoutPdnResponse[]>(e);
+    protected override Result<ProductsAppliedToApprovalsWithoutPdnResponse> ErrorHandler(Exception e)
+        => Failure<ProductsAppliedToApprovalsWithoutPdnResponse>(e);
 }

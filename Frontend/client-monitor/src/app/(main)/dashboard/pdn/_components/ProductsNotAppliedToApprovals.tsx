@@ -8,7 +8,7 @@ import { httpClient } from "@/httpClients/httpClient";
 import {
   ProductsNotAppliedToApprovalsApiResponse,
   ProductsNotAppliedToApprovalsConverter,
-  ProductsNotAppliedToApprovalsDto,
+  ProductsNotAppliedToApprovalsDataDto,
 } from "../_interfaces/ProductsNotAppliedToApprovalsApiResponse";
 import {
   ApiPdnEndpoint,
@@ -18,18 +18,52 @@ import { useDataLoader } from "@/hooks/useDataLoader";
 import { CollapsibleDataSection } from "../../_components/collapsible-data-section";
 import { DataGridHeader } from "../../_components/data-grid-header";
 import { DataGridBox } from "../../_components/data-grid-box";
-import { Box, Text } from "@chakra-ui/react";
+import { Text } from "@chakra-ui/react";
+import { DataGridRow } from "../../_components/data-grid-row";
+import { GroupColumn } from "../../_interfaces/groupColumn";
 
 // #region Константы отображения
-const SIMPLE_GRID = "180px 180px 180px 180px";
+const OUTER_GRID = "180px 1fr";
 const COLUMN_GAP = "24px";
-const PAYMENT_ROW_HEIGHT = 32;
+const ROW_HEIGHT = 32;
 
 const LONE_HEADERS: GridColumn[] = [
+  { key: "count", title: "Количество", width: "180px" },
+];
+
+const GROUP_HEADERS: GridColumn[] = [
   { key: "productId", title: "ID продукта", width: "180px" },
   { key: "applicationId", title: "ID заявки", width: "180px" },
   { key: "productCreatedOn", title: "Создание продукта", width: "180px" },
   { key: "approvalId", title: "ID одобрения", width: "180px" },
+];
+
+const GROUP_COLUMNS: GroupColumn[] = [
+  {
+    key: "productId",
+    title: "ID продукта",
+    width: "160px",
+    render: (p) => p.productId,
+  },
+  {
+    key: "applicationId",
+    title: "ID заявки",
+    width: "200px",
+    render: (p) => p.applicationId,
+  },
+  {
+    key: "productCreatedOn",
+    title: "Создание продукта",
+    width: "160px",
+    render: (p) =>
+      p.productCreatedOn ? p.productCreatedOn.toLocaleDateString() : "—",
+  },
+  {
+    key: "approvalId",
+    title: "ID одобрения",
+    width: "210px",
+    render: (p) => p.approvalId ?? "—",
+  },
 ];
 
 // #endregion
@@ -43,42 +77,44 @@ export default function ProductsNotAppliedToApprovals() {
 
   const fetchData = useCallback(
     async (isForced: boolean, dateRange: DateRangePickerState | null) => {
-      if (!dateRange?.startDate || !dateRange?.endDate) return [];
+      if (!dateRange?.startDate || !dateRange?.endDate) return null;
 
-      const response = await httpClient.get<
-        ProductsNotAppliedToApprovalsApiResponse[]
-      >(ApiPdnEndpoint + GetProductsNotAppliedToApprovalsEndpoint, {
-        params: {
-          StartDate: dateRange.startDate,
-          EndDate: dateRange.endDate,
-          IsForced: isForced,
-        },
-      });
+      const response =
+        await httpClient.get<ProductsNotAppliedToApprovalsApiResponse>(
+          ApiPdnEndpoint + GetProductsNotAppliedToApprovalsEndpoint,
+          {
+            params: {
+              StartDate: dateRange.startDate,
+              EndDate: dateRange.endDate,
+              IsForced: isForced,
+            },
+          },
+        );
 
-      return response.data.map((item) =>
-        new ProductsNotAppliedToApprovalsConverter(item).map(),
-      );
+      return new ProductsNotAppliedToApprovalsConverter(response.data).map();
     },
     [],
   );
 
   const {
-    data: productsWithApprovalsNoRequest,
+    data: productsNotAppliedToApprovals,
     dataLoadState,
     refresh,
   } = useDataLoader<
-    ProductsNotAppliedToApprovalsDto[],
+    ProductsNotAppliedToApprovalsDataDto | null,
     [boolean, DateRangePickerState | null]
   >({
     fetcher: fetchData,
+    isEmpty: (data: ProductsNotAppliedToApprovalsDataDto | null) =>
+      data === null || data.count <= 0,
   });
 
   // грузим данные, только если секция открыта
   useEffect(() => {
-    if (sectionState.isOpen && productsWithApprovalsNoRequest === null) {
+    if (sectionState.isOpen && productsNotAppliedToApprovals === null) {
       refresh(false, sectionState.dateRangePickerState);
     }
-  }, [sectionState, productsWithApprovalsNoRequest, refresh]);
+  }, [sectionState, productsNotAppliedToApprovals, refresh]);
 
   const onRefresh = (updateDatePickerState: DateRangePickerState | null) => {
     refresh(true, updateDatePickerState);
@@ -98,32 +134,22 @@ export default function ProductsNotAppliedToApprovals() {
     >
       <DataGridHeader
         loneHeaders={LONE_HEADERS}
-        groupHeaders={[]}
+        groupHeaders={GROUP_HEADERS}
         columnGap={COLUMN_GAP}
       />
       <DataGridBox>
-        {productsWithApprovalsNoRequest?.map((item) => (
-          <Box
-            key={item.productId}
-            display="grid"
-            gridTemplateColumns={SIMPLE_GRID}
+        {productsNotAppliedToApprovals && (
+          <DataGridRow
+            key={productsNotAppliedToApprovals.count}
+            loneValue={<Text>{productsNotAppliedToApprovals.count}</Text>}
+            groupItems={productsNotAppliedToApprovals.products}
+            groupColumns={GROUP_COLUMNS}
+            outerGrid={OUTER_GRID}
             columnGap={COLUMN_GAP}
-            alignItems="center"
-            justifyItems="center"
-            textAlign="center"
-            minH={`${PAYMENT_ROW_HEIGHT}px`}
-            mb={2}
-            borderBottom="1px solid"
-            borderColor="gray.600"
-            _last={{ borderBottom: "none" }}
-            pb={2}
-          >
-            <Text>{item.productId}</Text>
-            <Text>{item.applicationId}</Text>
-            <Text>{new Date(item.productCreatedOn).toLocaleDateString()}</Text>
-            <Text>{item.approvalId}</Text>
-          </Box>
-        ))}
+            rowHeight={ROW_HEIGHT}
+            maxVisibleRows={6}
+          />
+        )}
       </DataGridBox>
     </CollapsibleDataSection>
   );

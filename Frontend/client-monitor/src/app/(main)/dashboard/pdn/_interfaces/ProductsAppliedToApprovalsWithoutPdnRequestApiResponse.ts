@@ -1,4 +1,9 @@
 export interface ProductsAppliedToApprovalsWithoutPdnApiResponse {
+  count: number;
+  products: ProductAppliedToApprovalWithoutPdnApiDto[];
+}
+
+export interface ProductAppliedToApprovalWithoutPdnApiDto {
   productId: number;
   productCreatedOn: string;
   applicationId: number;
@@ -6,29 +11,33 @@ export interface ProductsAppliedToApprovalsWithoutPdnApiResponse {
 }
 
 export class ProductsAppliedToApprovalsWithoutPdnConverter {
-  productId: number;
-  productCreatedOn: string;
-  applicationId: number;
-  pdnRequestId: number | null;
+  count: number;
+  products: ProductAppliedToApprovalWithoutPdnApiDto[];
 
   constructor(data: ProductsAppliedToApprovalsWithoutPdnApiResponse) {
-    this.productId = data.productId;
-    this.productCreatedOn = data.productCreatedOn;
-    this.applicationId = data.applicationId;
-    this.pdnRequestId = data.pdnRequestId;
+    this.count = data.count;
+    this.products = data.products;
   }
 
-  map(): ProductsAppliedToApprovalsWithoutPdnDto {
+  map(): ProductsAppliedToApprovalsWithoutPdnDataDto {
     return {
-      productId: this.productId,
-      productCreatedOn: new Date(this.productCreatedOn),
-      applicationId: this.applicationId,
-      pdnRequestId: this.pdnRequestId,
+      count: this.count,
+      products: this.products.map((product) => ({
+        productId: product.productId,
+        productCreatedOn: new Date(product.productCreatedOn),
+        applicationId: product.applicationId,
+        pdnRequestId: product.pdnRequestId,
+      })),
     };
   }
 }
 
-export interface ProductsAppliedToApprovalsWithoutPdnDto {
+export interface ProductsAppliedToApprovalsWithoutPdnDataDto {
+  count: number;
+  products: ProductAppliedToApprovalWithoutPdnDto[];
+}
+
+export interface ProductAppliedToApprovalWithoutPdnDto {
   productId: number;
   productCreatedOn: Date;
   applicationId: number;
