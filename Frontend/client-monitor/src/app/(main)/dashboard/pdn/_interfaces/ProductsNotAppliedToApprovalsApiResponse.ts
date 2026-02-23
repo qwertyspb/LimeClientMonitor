@@ -1,4 +1,9 @@
 export interface ProductsNotAppliedToApprovalsApiResponse {
+  count: number;
+  products: ProductNotAppliedToApprovalApiDto[];
+}
+
+export interface ProductNotAppliedToApprovalApiDto {
   productId: number;
   productCreatedOn: string;
   applicationId: number;
@@ -6,29 +11,33 @@ export interface ProductsNotAppliedToApprovalsApiResponse {
 }
 
 export class ProductsNotAppliedToApprovalsConverter {
-  productId: number;
-  productCreatedOn: string;
-  applicationId: number;
-  approvalId: number;
+  count: number;
+  products: ProductNotAppliedToApprovalApiDto[];
 
   constructor(data: ProductsNotAppliedToApprovalsApiResponse) {
-    this.productId = data.productId;
-    this.productCreatedOn = data.productCreatedOn;
-    this.applicationId = data.applicationId;
-    this.approvalId = data.approvalId;
+    this.count = data.count;
+    this.products = data.products;
   }
 
-  map(): ProductsNotAppliedToApprovalsDto {
+  map(): ProductsNotAppliedToApprovalsDataDto {
     return {
-      productId: this.productId,
-      productCreatedOn: new Date(this.productCreatedOn),
-      applicationId: this.applicationId,
-      approvalId: this.approvalId,
+      count: this.count,
+      products: this.products.map((dto) => ({
+        applicationId: dto.applicationId,
+        approvalId: dto.approvalId,
+        productCreatedOn: new Date(dto.productCreatedOn),
+        productId: dto.productId,
+      })),
     };
   }
 }
 
-export interface ProductsNotAppliedToApprovalsDto {
+export interface ProductsNotAppliedToApprovalsDataDto {
+  count: number;
+  products: ProductNotAppliedToApprovalDto[];
+}
+
+export interface ProductNotAppliedToApprovalDto {
   productId: number;
   productCreatedOn: Date;
   applicationId: number;

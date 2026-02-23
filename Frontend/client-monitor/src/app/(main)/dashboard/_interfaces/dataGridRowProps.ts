@@ -8,5 +8,5 @@ export interface DataGridRowProps<TGroup> {
   outerGrid: string;
   columnGap: string;
   rowHeight: number;
-  visibleRows: number;
+  maxVisibleRows: number;
 }

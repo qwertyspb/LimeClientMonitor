@@ -12,27 +12,60 @@ import {
 } from "@/constants/endpoint-constants";
 import { useCallback, useEffect } from "react";
 import {
-  ProductsAppliedToApprovalsWithoutPdnDto,
   ProductsAppliedToApprovalsWithoutPdnApiResponse,
   ProductsAppliedToApprovalsWithoutPdnConverter,
+  ProductsAppliedToApprovalsWithoutPdnDataDto,
 } from "../_interfaces/ProductsAppliedToApprovalsWithoutPdnRequestApiResponse";
 import { CollapsibleDataSection } from "../../_components/collapsible-data-section";
 import { DataGridHeader } from "../../_components/data-grid-header";
 import { DataGridBox } from "../../_components/data-grid-box";
-import { Box, Text } from "@chakra-ui/react";
+import { Text } from "@chakra-ui/react";
 import { GridColumn } from "../../_interfaces/gridColumn";
-import { borderColor } from "@/constants/design/common-design-constants";
+import { GroupColumn } from "../../_interfaces/groupColumn";
+import { DataGridRow } from "../../_components/data-grid-row";
 
 // #region Константы отображения
-const SIMPLE_GRID = "180px 180px 180px 180px";
+const OUTER_GRID = "180px 1fr";
 const COLUMN_GAP = "24px";
-const PAYMENT_ROW_HEIGHT = 32;
+const ROW_HEIGHT = 32;
 
 const LONE_HEADERS: GridColumn[] = [
+  { key: "count", title: "Количество", width: "180px" },
+];
+
+const GROUP_HEADERS: GridColumn[] = [
   { key: "productId", title: "ID продукта", width: "180px" },
   { key: "applicationId", title: "ID заявки", width: "180px" },
   { key: "productCreatedOn", title: "Создание продукта", width: "180px" },
-  { key: "pdnRequestId", title: "ID запроса ПДН", width: "180px" },
+  { key: "approvalId", title: "ID одобрения", width: "180px" },
+];
+
+const GROUP_COLUMNS: GroupColumn[] = [
+  {
+    key: "productId",
+    title: "ID продукта",
+    width: "160px",
+    render: (p) => p.productId,
+  },
+  {
+    key: "applicationId",
+    title: "ID заявки",
+    width: "200px",
+    render: (p) => p.applicationId,
+  },
+  {
+    key: "productCreatedOn",
+    title: "Создание продукта",
+    width: "160px",
+    render: (p) =>
+      p.productCreatedOn ? p.productCreatedOn.toLocaleDateString() : "—",
+  },
+  {
+    key: "pdnRequestId",
+    title: "ID запроса ПДН",
+    width: "210px",
+    render: (p) => p.pdnRequestId ?? "—",
+  },
 ];
 
 // #endregion
@@ -46,24 +79,23 @@ export default function ProductsAppliedToApprovalsNoPdn() {
 
   const fetchData = useCallback(
     async (isForced: boolean, dateRange: DateRangePickerState | null) => {
-      if (!dateRange?.startDate || !dateRange?.endDate) return [];
+      if (!dateRange?.startDate || !dateRange?.endDate) return null;
 
-      const response = await httpClient.get<
-        ProductsAppliedToApprovalsWithoutPdnApiResponse[]
-      >(
-        ApiPdnEndpoint + GetProductsAppliedToApprovalsWithoutPdnEndpoint,
-        {
-          params: {
-            StartDate: dateRange.startDate,
-            EndDate: dateRange.endDate,
-            IsForced: isForced,
+      const response =
+        await httpClient.get<ProductsAppliedToApprovalsWithoutPdnApiResponse>(
+          ApiPdnEndpoint + GetProductsAppliedToApprovalsWithoutPdnEndpoint,
+          {
+            params: {
+              StartDate: dateRange.startDate,
+              EndDate: dateRange.endDate,
+              IsForced: isForced,
+            },
           },
-        },
-      );
+        );
 
-      return response.data.map((item) =>
-        new ProductsAppliedToApprovalsWithoutPdnConverter(item).map(),
-      );
+      return new ProductsAppliedToApprovalsWithoutPdnConverter(
+        response.data,
+      ).map();
     },
     [],
   );
@@ -73,10 +105,12 @@ export default function ProductsAppliedToApprovalsNoPdn() {
     dataLoadState,
     refresh,
   } = useDataLoader<
-    ProductsAppliedToApprovalsWithoutPdnDto[],
+    ProductsAppliedToApprovalsWithoutPdnDataDto | null,
     [boolean, DateRangePickerState | null]
   >({
     fetcher: fetchData,
+    isEmpty: (data: ProductsAppliedToApprovalsWithoutPdnDataDto | null) =>
+      data === null || data.count <= 0,
   });
 
   // грузим данные, только если секция открыта
@@ -104,32 +138,22 @@ export default function ProductsAppliedToApprovalsNoPdn() {
     >
       <DataGridHeader
         loneHeaders={LONE_HEADERS}
-        groupHeaders={[]}
+        groupHeaders={GROUP_HEADERS}
         columnGap={COLUMN_GAP}
       />
       <DataGridBox>
-        {productsWithApprovalsNoPdn?.map((item) => (
-          <Box
-            key={item.productId}
-            display="grid"
-            gridTemplateColumns={SIMPLE_GRID}
+        {productsWithApprovalsNoPdn && (
+          <DataGridRow
+            key={productsWithApprovalsNoPdn.count}
+            loneValue={<Text>{productsWithApprovalsNoPdn.count}</Text>}
+            groupItems={productsWithApprovalsNoPdn.products}
+            groupColumns={GROUP_COLUMNS}
+            outerGrid={OUTER_GRID}
             columnGap={COLUMN_GAP}
-            alignItems="center"
-            justifyItems="center"
-            textAlign="center"
-            minH={`${PAYMENT_ROW_HEIGHT}px`}
-            mb={2}
-            borderBottom="1px solid"
-            borderColor="gray.600"
-            _last={{ borderBottom: "none" }}
-            pb={2}
-          >
-            <Text>{item.productId}</Text>
-            <Text>{item.applicationId}</Text>
-            <Text>{new Date(item.productCreatedOn).toLocaleDateString()}</Text>
-            <Text>{item.pdnRequestId}</Text>
-          </Box>
-        ))}
+            rowHeight={ROW_HEIGHT}
+            maxVisibleRows={6}
+          />
+        )}
       </DataGridBox>
     </CollapsibleDataSection>
   );

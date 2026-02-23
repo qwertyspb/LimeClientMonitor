@@ -165,7 +165,7 @@ export default function DoubleSendPayments() {
             outerGrid={OUTER_GRID}
             columnGap={COLUMN_GAP}
             rowHeight={PAYMENT_ROW_HEIGHT}
-            visibleRows={2}
+            maxVisibleRows={6}
           />
         ))}
       </DataGridBox>
