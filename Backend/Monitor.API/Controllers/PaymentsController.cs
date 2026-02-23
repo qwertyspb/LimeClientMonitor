@@ -5,7 +5,7 @@ using Monitor.API.Extensions;
 using Monitor.API.Models;
 using Monitor.API.Services;
 using Monitor.Core;
-using Monitor.Domain.Requests;
+using Monitor.Domain.Requests.Payments;
 using Monitor.Domain.Responses.Payments;
 using Swashbuckle.AspNetCore.Annotations;
 

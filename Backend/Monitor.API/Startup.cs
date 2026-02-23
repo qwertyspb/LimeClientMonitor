@@ -7,8 +7,8 @@ using Monitor.Core;
 using Monitor.Core.Factories;
 using Monitor.Core.Interfaces;
 using Monitor.Data;
-using Monitor.Domain.Requests;
-using Monitor.Domain.Validators;
+using Monitor.Domain.Requests.Receipts;
+using Monitor.Domain.Validators.Receipts;
 
 namespace Monitor.API;
 

@@ -2,7 +2,7 @@
 using Monitor.Domain.Interfaces;
 using Monitor.Domain.Responses.Payments;
 
-namespace Monitor.Domain.Requests;
+namespace Monitor.Domain.Requests.Payments;
 
 public class DoubleSendPaymentsRequest(string project) 
     : DataRequestBase<Result<DoubleSendPaymentsResponse[]>>(project), IHaveDatePeriod

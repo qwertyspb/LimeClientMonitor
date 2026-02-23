@@ -21,7 +21,6 @@ import {
   ProductsWithoutPdnConverter,
   ProductsWithoutPdnDto,
 } from "../_interfaces/ProductsWithoutPdnApiResponse";
-import { PoundSterling } from "lucide-react";
 
 // #region Константы отображения
 const OUTER_GRID = "180px 1fr";

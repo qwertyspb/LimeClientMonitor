@@ -1,11 +1,15 @@
 export const ApiPaymentsEndpoint = "/Payments";
 export const GetDoubleSendPaymentsEndpoint = "/GetDoubleSendPayments";
 
-export const ApiReceiptsEndpoint = "/receipts";
+export const ApiReceiptsEndpoint = "/Receipts";
+export const GetPaymentsWoPrimaryReceiptsEndpoint =
+  "/GetPaymentsWoPrimaryReceipts";
 
-export const ApiApplicationsEndpoint = "/applications";
+export const ApiApplicationsEndpoint = "/Applications";
 
-export const ApiPdnEndpoint ="/pdn";
-export const GetProductsAppliedToApprovalsWithoutPdnEndpoint = "/GetProductsAppliedToApprovalsWithoutPdn";
-export const GetProductsNotAppliedToApprovalsEndpoint = "/GetProductsNotAppliedToApprovals";
+export const ApiPdnEndpoint = "/Pdn";
+export const GetProductsAppliedToApprovalsWithoutPdnEndpoint =
+  "/GetProductsAppliedToApprovalsWithoutPdn";
+export const GetProductsNotAppliedToApprovalsEndpoint =
+  "/GetProductsNotAppliedToApprovals";
 export const GetProductsWithoutPdnEndpoint = "/GetProductsWithoutPdn";
