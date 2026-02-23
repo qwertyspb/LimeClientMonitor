@@ -17,7 +17,6 @@ import {
 } from "../_interfaces/PaymentsWoPrimaryReceiptsApiResponse";
 import { DataGridHeader } from "../../_components/data-grid-header";
 import { DataGridBox } from "../../_components/data-grid-box";
-import { DataGridRow } from "../../_components/data-grid-row";
 import { Box, Text } from "@chakra-ui/react";
 import { GridColumn } from "../../_interfaces/gridColumn";
 

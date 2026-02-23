@@ -37,4 +37,25 @@ public class ReceiptsController(
 
         return result.Result(mapper.Map<PaymentsWoPrimaryReceiptsApiResponse[]>);
     }
+
+    [HttpGet]
+    [Route("[action]")]
+    [SwaggerResponse(200, Type = typeof(ProductsWoPrimaryReceiptsApiResponse[]))]
+    [SwaggerResponse(400)]
+    public async Task<IActionResult> GetProductsWoPrimaryReceipts(
+        [FromQuery] PaymentsWoPrimaryReceiptsApiRequest model,
+        CancellationToken token)
+    {
+        var request = new FiscalEntitiesWoPrimaryReceiptsRequest(ConnectionString)
+        {
+            StartDate = model.StartDate,
+            EndDate = model.EndDate,
+            FiscalEntityType = FiscalEntityType.Product
+        };
+
+        var result = await cacher.GetFromCacheOrFetch(request, model.IsForced,
+            () => mediator.Send(request, token), token);
+
+        return result.Result(mapper.Map<ProductsWoPrimaryReceiptsApiResponse[]>);
+    }
 }

@@ -12,6 +12,7 @@ public class MappingProfile : Profile
     public MappingProfile()
     {
         CreateMap<FiscalEntitiesWoPrimaryReceiptsResponse, PaymentsWoPrimaryReceiptsApiResponse>();
+        CreateMap<FiscalEntitiesWoPrimaryReceiptsResponse, ProductsWoPrimaryReceiptsApiResponse>();
 
         CreateMap<ProductsNotAppliedToApprovalsResponse, ProductsNotAppliedToApprovalsApiResponse>();
         CreateMap<ProductNotAppliedToApprovalDto, ProductNotAppliedToApprovalApiDto>();
