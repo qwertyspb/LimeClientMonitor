@@ -25,6 +25,18 @@ services:
     volumes:
       - redis_data:/data
 
+  keycloak:
+    image: quay.io/keycloak/keycloak:latest
+    container_name: keycloak
+    command: start-dev
+    environment:
+      - KC_BOOTSTRAP_ADMIN_USERNAME=admin
+      - KC_BOOTSTRAP_ADMIN_PASSWORD=admin
+    ports:
+      - "6380:8080"
+    networks:
+      - monitor-network
+
   monitorapi:
     build:
       context: .
@@ -36,9 +48,12 @@ services:
       - ConnectionStrings__KongaData=Server=sqlserver;Database=KongaBorneo;User Id=sa;Password=YourStrong@Passw0rd;Encrypt=False;
       - ConnectionStrings__RedisConnection=redis:6379,password=YourStrong@Passw0rd
       - ConnectionStrings__FrontendConnection=http://localhost:3000
+      - Keycloak__Authority=http://keycloak:6380/realms/lime-local
+      - Keycloak__Audience=lime-client-monitor-api
     depends_on:
       - sqlserver
       - redis
+      - keycloak
     ports:
       - "5238:8080"
     networks:

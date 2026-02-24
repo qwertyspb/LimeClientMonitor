@@ -1,8 +1,8 @@
 "use client";
 
 import { borderColor } from "@/constants/design/common-design-constants";
-import { Stack, Box, Link, Text, Flex, Image } from "@chakra-ui/react";
-import { LucideIcon } from "lucide-react";
+import { Stack, Box, Link, Text, Flex, Image, Spacer } from "@chakra-ui/react";
+import { LogOutIcon, LucideIcon } from "lucide-react";
 import NextLink from "next/link";
 import { SidebarBox } from "./sidebar-box";
 import HomeLink from "./home-link";
@@ -18,6 +18,7 @@ import {
 import { Tooltip } from "@/components/ui/tooltip";
 import { SidebarState } from "../_interfaces/sidebarState";
 import { useHydrated } from "@/hooks/useHydrated";
+import { useAuth } from "@/components/ui/auth-provider";
 
 export interface SidebarItem {
   label: string;
@@ -43,6 +44,8 @@ export default function Sidebar({
   const width = sidebarState.isOpen ? "200px" : "60px";
   const justifyContent = sidebarState.isOpen ? "flex-start" : "center";
 
+  const { logout } = useAuth();
+
   return (
     <Box
       position="fixed"
@@ -59,27 +62,78 @@ export default function Sidebar({
       <Flex direction="column" h="100%" p={3}>
         <Stack gap={1} mt={-3} ml={-1}>
           {/* Header */}
-          <Stack direction="row" align="center">
-            <SidebarBox display="flex" width="auto">
-              {!sidebarState.isOpen ? (
-                <SidebarToggleButton
-                  sidebarState={sidebarState}
-                  setSidebarState={setSidebarState}
-                />
-              ) : (
-                <HomeLink />
-              )}
-            </SidebarBox>
+          {sidebarState.isOpen ? (
+            <Flex align="center" justify="space-between" w="100%">
+              {/* Home */}
+              <Box
+                display="flex"
+                alignItems="center"
+                justifyContent="center"
+                w="40px"
+                h="40px"
+                borderRadius={sidebarBorderRadius}
+                _hover={{ bg: sidebarHoverOnBgColor }}
+                cursor="pointer"
+              >
+                <NextLink href="/" passHref>
+                  <Link
+                    display="flex"
+                    alignItems="center"
+                    justifyContent="center"
+                    w="100%"
+                    h="100%"
+                  >
+                    <HomeLink />
+                  </Link>
+                </NextLink>
+              </Box>
 
-            {sidebarState.isOpen && (
-              <SidebarBox display="flex" ml="auto">
+              {/* Toggle */}
+              <Box
+                display="flex"
+                alignItems="center"
+                justifyContent="center"
+                w="40px"
+                h="40px"
+                borderRadius={sidebarBorderRadius}
+                _hover={{ bg: sidebarHoverOnBgColor }}
+                cursor="pointer"
+                onClick={() =>
+                  setSidebarState({
+                    ...sidebarState,
+                    isOpen: !sidebarState.isOpen,
+                  })
+                }
+              >
                 <SidebarToggleButton
                   sidebarState={sidebarState}
                   setSidebarState={setSidebarState}
                 />
-              </SidebarBox>
-            )}
-          </Stack>
+              </Box>
+            </Flex>
+          ) : (
+            <Box
+              display="flex"
+              alignItems="center"
+              justifyContent="center"
+              w="40px"
+              h="40px"
+              borderRadius={sidebarBorderRadius}
+              _hover={{ bg: sidebarHoverOnBgColor }}
+              cursor="pointer"
+              onClick={() =>
+                setSidebarState({
+                  ...sidebarState,
+                  isOpen: !sidebarState.isOpen,
+                })
+              }
+            >
+              <SidebarToggleButton
+                sidebarState={sidebarState}
+                setSidebarState={setSidebarState}
+              />
+            </Box>
+          )}
 
           {/* Menu */}
           {items.map(({ href, icon: Icon, label }) => (
@@ -113,42 +167,39 @@ export default function Sidebar({
           ))}
         </Stack>
 
-        {/* Footer */}
-        {sidebarState.isOpen && (
-          <SidebarBox mt="auto">
-            <Link
-              href="https://www.limecreditgroup.ru/"
-              display="flex"
-              justifyContent={justifyContent}
-              w="100%"
-              p={2}
-              borderRadius={sidebarBorderRadius}
-              target="_blank"
-              rel="noopener noreferrer"
-              _hover={{ textDecoration: "none", bg: sidebarHoverOnBgColor }}
-            >
-              <Stack direction="row">
-                <Box w="20px" h="20px" flexShrink={0}>
-                  <Image
-                    src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB8AAAAgCAMAAADdXFNzAAABNVBMVEVHcExzsTU7biQmbU9cPoFsqTFopzE0cTFdhGporUePe69zsjVkpCwljZE9nX2GU7WRX8BvqzRzsTVWiydZp1k5dUcnakJBfi4XbWpEdiIVgp+PS8KZUM1nTIlkWHlcjStqry4QhrFxszIQh7M9cyAhenWRXb9nrUeUTciPd7d7pFmBmHITYFFsNppcjStqc2lWZ0x0sjZxtDIQiLNmqCyZUs1hnCtoojJssi9YkyhtqjJyrjSTZ8AqbD9CnnWPebWWTcwXf5UYjKopk5OXW8chc2dPoWERgahJgyaNUsBrWoVkrUtaqVc0mYZ2VJpnfVpeZ11+omEdfYQejZ0bZk5ihEVqrT9zsDtmYHh4qUuFjI5dW2dSZ0VMbzKGgpyAk3qAWKs9gEB5X50adoBnk0E1h2JppVnC5Vr+AAAAMXRSTlMAtmT+/pJR/hQrG9PEyDz8jjemiAZtnPyZgGi71cKT1eut69u6+qWtR++U7cyz67i39URT8gAAAiBJREFUKJFlk2df4kAQxhdyIUgT6dJU9KzXEiC5IElEICAdjl4P1O//FW5mgxK450V+M/t/Jjs7mxDyKXv04jKdTl9eRO3kf3ncz89pqkql4PYc0IC7WPyzNVQKhdeiO7BXrDabaNiW917LTdVjxqphQAeU976Wy+rOcKTrqvrO9Pv9b6FIxF3o9cpl5l3Xj7a80dDXiqIwwW0ehXKG0RsNI72przlOUUKmfiIMo+iN+g19+zDMgYLErKCirOv1Ie5gqVar4TCtPrHwPG85wTCkcPXhyAKRLMtgwDUfb8iHCccNRzxPiE1G2fBF/IewzMpJENkIK4oZUYQFG78T2ilniSsDckHuNHEn5FcSDc6R++EGeLNg+qfIU+Q3ygrH3ONwMGtOEASe8swhf0QuoEgKHplT2M9EH3OQ+wWoTBEn8itTf0Al7NeVA7kIy/OCVMXhGRCoJOIIJWycpcfOLaABwiJEKvvxBt4gEm2472iyWOBIWYSiLGM3pD14E+ncfKNJdzH/Rb9g9uzHmZ9+vT/b7cFAxpuwT7rd9ryT3Lvf5LjTmQ8m1HrfXa3mnXHChBO18WzW7t4b2cNq2pnVNhuv8V/Yk19A4+nqYeu2T5dL4H+PX45j3xMIWxtNW04/fqOAY6nVai3gT0/ZbKlUyuc1kGO3n+NOA/5CeRZ5XrszYZA338Jy5NTgJQdyXH/ybOnacYhRt95YPB6PeW9Na/8ApUWB8Iud1VwAAAAASUVORK5CYII="
-                    alt="Lime Credit Group"
-                    maxW="100%"
-                    maxH="20px"
-                    objectFit="contain"
-                    onError={(e) => {
-                      // @ts-ignore
-                      e.currentTarget.src = "/info.svg";
-                    }}
-                  />
-                </Box>
+        <Spacer />
 
-                <Text fontWeight={sidebarTextStyle.fontWeight} fontSize="sm">
-                  Lime Credit Group
-                </Text>
-              </Stack>
-            </Link>
-          </SidebarBox>
-        )}
+        <SidebarBox
+          display="flex"
+          alignItems="center"
+          justifyContent={justifyContent}
+          cursor="pointer"
+          onClick={logout}
+          w="100%"
+          p={2}
+          borderRadius={sidebarBorderRadius}
+          _hover={{ textDecoration: "none", bg: sidebarHoverOnBgColor }}
+        >
+          {!sidebarState.isOpen ? (
+            <Tooltip content="Выйти" positioning={{ placement: "right" }}>
+              <Box
+                display="flex"
+                alignItems="center"
+                justifyContent="center"
+                flexShrink={0}
+              >
+                <LogOutIcon size={sidebarHideIconSize} />
+              </Box>
+            </Tooltip>
+          ) : (
+            <Flex align="center" gap={2}>
+              <Box flexShrink={0}>
+                <LogOutIcon size={sidebarOpenIconSize} />
+              </Box>
+              <Text {...sidebarTextStyle}>Выйти</Text>
+            </Flex>
+          )}
+        </SidebarBox>
       </Flex>
     </Box>
   );
