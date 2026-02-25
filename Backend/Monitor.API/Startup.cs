@@ -1,4 +1,6 @@
 ﻿using FluentValidation;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 using Monitor.API.Mappers;
 using Monitor.API.Middlewares;
 using Monitor.API.Services;
@@ -29,6 +31,29 @@ public class Startup(IConfiguration configuration)
                     .AllowAnyHeader()
                     .AllowAnyMethod();
             }));
+
+        services
+            .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            .AddJwtBearer(options =>
+            {
+                const string keycloakSection = "Keycloak";
+                var section = Configuration.GetSection(keycloakSection);
+
+                options.RequireHttpsMetadata = Convert.ToBoolean(section["RequireHttpsMetadata"]);
+                options.Authority = section["Authority"];
+                options.Audience = section["Audience"];
+
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateAudience = true,
+                    ValidateIssuer = true,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+                    ValidIssuer = section["ValidIssuer"]
+                };
+            });
+
+        services.AddAuthorization();
 
         services.AddScoped<HandlerContext>();
 
@@ -72,7 +97,6 @@ public class Startup(IConfiguration configuration)
     {
         app.UseHttpsRedirection();
 
-        app.UseAuthorization();
 
         if (env.IsDevelopment())
         {
@@ -93,6 +117,8 @@ public class Startup(IConfiguration configuration)
         app.UseCors("AllowFrontend");
 
         app.UseStaticFiles();
+
+        app.UseAuthentication();
         app.UseAuthorization();
 
         app.UseEndpoints(endpoints =>
@@ -102,6 +128,5 @@ public class Startup(IConfiguration configuration)
 
             endpoints.MapControllers();
         });
-
     }
 }

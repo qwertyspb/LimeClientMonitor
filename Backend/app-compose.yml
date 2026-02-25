@@ -48,7 +48,8 @@ services:
       - ConnectionStrings__KongaData=Server=sqlserver;Database=KongaBorneo;User Id=sa;Password=YourStrong@Passw0rd;Encrypt=False;
       - ConnectionStrings__RedisConnection=redis:6379,password=YourStrong@Passw0rd
       - ConnectionStrings__FrontendConnection=http://localhost:3000
-      - Keycloak__Authority=http://keycloak:6380/realms/lime-local
+      - Keycloak__Authority=http://host.docker.internal:6380/realms/lime-local
+      - Keycloak__ValidIssuer=http://localhost:6380/realms/lime-local
       - Keycloak__Audience=lime-client-monitor-api
     depends_on:
       - sqlserver

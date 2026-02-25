@@ -1,5 +1,4 @@
 ﻿using Microsoft.Extensions.Caching.Distributed;
-using Microsoft.IdentityModel.Tokens;
 using Monitor.Core;
 using Newtonsoft.Json;
 using System.Runtime.CompilerServices;
@@ -26,7 +25,7 @@ public class ResponseCacher(IDistributedCache cache)
         {
             var cached = await cache.GetString(key, token); 
 
-            if (!cached.IsNullOrEmpty())
+            if (!string.IsNullOrEmpty(cached))
                 return JsonConvert.DeserializeObject<TResponse>(cached);
         }
 
