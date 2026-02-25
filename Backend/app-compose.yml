@@ -25,6 +25,42 @@ services:
     volumes:
       - redis_data:/data
 
+  mysql:
+    image: mysql:8.0
+    container_name: kc-mysql
+    restart: always
+    environment:
+      MYSQL_DATABASE: keycloak
+      MYSQL_USER: keycloak
+      MYSQL_PASSWORD: keycloak
+      MYSQL_ROOT_PASSWORD: rootpassword
+    command: --default-authentication-plugin=mysql_native_password
+    volumes:
+      - keycloak_mysql_data:/var/lib/mysql
+    networks:
+      - monitor-network
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:latest
+    container_name: keycloak
+    restart: always
+    command: start-dev
+    environment:
+      - KC_DB=mysql
+      - KC_DB_URL_HOST=mysql
+      - KC_DB_URL_DATABASE=keycloak
+      - KC_DB_USERNAME=keycloak
+      - KC_DB_PASSWORD=keycloak
+      - KC_DB_SCHEMA=keycloak
+      - KC_BOOTSTRAP_ADMIN_USERNAME=admin
+      - KC_BOOTSTRAP_ADMIN_PASSWORD=admin
+    ports:
+      - "6380:8080"
+    depends_on:
+      - mysql
+    networks:
+      - monitor-network
+
   monitorapi:
     build:
       context: .
@@ -36,9 +72,13 @@ services:
       - ConnectionStrings__KongaData=Server=sqlserver;Database=KongaBorneo;User Id=sa;Password=YourStrong@Passw0rd;Encrypt=False;
       - ConnectionStrings__RedisConnection=redis:6379,password=YourStrong@Passw0rd
       - ConnectionStrings__FrontendConnection=http://localhost:3000
+      - Keycloak__Authority=http://host.docker.internal:6380/realms/lime-local
+      - Keycloak__ValidIssuer=http://localhost:6380/realms/lime-local
+      - Keycloak__Audience=lime-client-monitor-api
     depends_on:
       - sqlserver
       - redis
+      - keycloak
     ports:
       - "5238:8080"
     networks:
@@ -50,3 +90,4 @@ networks:
 volumes:
   sql_data:
   redis_data:
+  keycloak_mysql_data:

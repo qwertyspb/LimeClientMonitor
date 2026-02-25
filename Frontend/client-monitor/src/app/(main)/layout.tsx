@@ -1,6 +1,5 @@
 "use client";
 
-import { Providers } from "@/components/ui/providers";
 import Sidebar, {
   SidebarItem,
 } from "@/app/(main)/dashboard/_components/sidebar";
@@ -55,24 +54,15 @@ export default function MainLayout({ children }: { children: ReactNode }) {
   const width = sidebarState?.isOpen ? "200px" : "60px";
 
   return (
-    <Providers>
-      <Theme appearance="dark" background={backgroundColor}>
-        <Box minH="100vh" w="100vw" overflowX="hidden">
-          <Sidebar
-            items={menuItems}
-            sidebarState={sidebarState}
-            setSidebarState={setSidebarState}
-          />
-          <Box
-            ml={width}
-            transition="margin-left 0.25s ease"
-            p="4"
-            minH="100vh"
-          >
-            {children}
-          </Box>
-        </Box>
-      </Theme>
-    </Providers>
+    <Box minH="100vh" w="100vw" overflowX="hidden">
+      <Sidebar
+        items={menuItems}
+        sidebarState={sidebarState}
+        setSidebarState={setSidebarState}
+      />
+      <Box ml={width} transition="margin-left 0.25s ease" p="4" minH="100vh">
+        {children}
+      </Box>
+    </Box>
   );
 }

@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Monitor.API.Extensions;
 using Monitor.API.Models;
@@ -12,6 +13,7 @@ using Swashbuckle.AspNetCore.Annotations;
 namespace Monitor.API.Controllers;
 
 [Route("[controller]")]
+[Authorize]
 public class PaymentsController(IMediator mediator, IMapper mapper, ResponseCacher cacher,
     IConfiguration config) : MonitorBaseController(config)
 {
