@@ -143,7 +143,7 @@ export default function DoubleSendPayments() {
     <CollapsibleDataSection
       title="Дубли платежей выдачи"
       dataLoadState={dataLoadState}
-      tooltipText="Успешные платежи выдачи средств, проведенные дважды по одному номеру договора"
+      tooltipText="Успешные платежи выдачи средств, проведенные по одному номеру договора более одного раза"
       emptyText="Нет задвоенных платежей выдачи"
       errorText="Не удалось загрузить данные"
       onRefresh={onRefresh}
