@@ -200,13 +200,10 @@ export function CollapsibleDataSection({
 
             {/* Селект шага */}
             {sectionState.isOpen && sectionState.viewMode === "chart" && (
-              <Box ml={1} position="relative">
-                {" "}
-                {/* обертка position relative */}
+              <Box ml={1} position="relative" w="100px">
                 <Select.Root
                   collection={timeStepCollection}
                   size="sm"
-                  width="140px"
                   value={[sectionState.timeStep || "day"]}
                   onValueChange={(e) =>
                     setSectionState({
@@ -227,16 +224,30 @@ export function CollapsibleDataSection({
 
                   <Select.Content
                     style={{
-                      position: "absolute", // абсолютное позиционирование
-                      top: "100%", // сразу под триггером
+                      position: "absolute",
+                      top: "100%",
                       left: 0,
                       zIndex: 1000,
                       maxHeight: 200,
                       overflowY: "auto",
                     }}
+                    minW="100%"
+                    bg="white"
                   >
                     {timeStepCollection.items.map((item) => (
-                      <Select.Item item={item} key={item.value}>
+                      <Select.Item
+                        item={item}
+                        key={item.value}
+                        color="black"
+                        _highlighted={{
+                          bg: "gray.200", // <-- цвет при наведении
+                          color: "black",
+                        }}
+                        _selected={{
+                          bg: "gray.300", // <-- цвет выбранного элемента
+                          color: "black",
+                        }}
+                      >
                         {item.label}
                       </Select.Item>
                     ))}
@@ -276,7 +287,7 @@ export function CollapsibleDataSection({
                   </IconButton>
                 </CustomPopover.Trigger>
 
-                <CustomPopover.Content w="400px">
+                <CustomPopover.Content w="400px" bg="white">
                   <DateRangePicker
                     dateRangePickerState={sectionState.dateRangePickerState}
                     onSubmit={onDatePickerSubmit}
@@ -336,8 +347,9 @@ export function CollapsibleDataSection({
                   content}
 
                 {sectionState.viewMode === "chart" &&
-                  dataLoadState === DataLoadState.Success &&
-                  chartData && <CaseTimeChart data={chartData} />}
+                  (dataLoadState !== DataLoadState.Success
+                    ? content
+                    : chartData && <CaseTimeChart data={chartData} />)}
               </Stack>
             </Box>
           </Box>
