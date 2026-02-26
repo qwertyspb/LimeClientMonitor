@@ -86,7 +86,7 @@ public class FiscalEntitiesWoPrimaryReceiptsQuery(HandlerContext context)
         var result = noReceiptEntityIds.Except(logData.Select(x => x.Id))
             .Select(entityId => new FiscalEntitiesWoPrimaryReceiptsResponse{Id = entityId})
             .Concat(logData)
-            .OrderBy(x => x.Id)
+            .OrderByDescending(x => x.Id)
             .ToArray();
 
         return result;

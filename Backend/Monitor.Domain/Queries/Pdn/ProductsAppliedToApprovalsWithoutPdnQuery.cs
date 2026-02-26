@@ -60,6 +60,7 @@ public class ProductsAppliedToApprovalsWithoutPdnQuery(HandlerContext context)
                 PdnRequestId = x.Data.PdnRequestId,
                 ProductCreatedOn = x.Data.ProductCreatedOn
             })
+            .OrderByDescending(x => x.ProductCreatedOn)
             .ToArray();
 
 

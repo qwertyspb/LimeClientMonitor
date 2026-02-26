@@ -24,6 +24,7 @@ public class ProductsWithoutPdnQuery(HandlerContext context)
             join pdn in pdnInfo on pdnRequest.Id equals pdn.RequestId into pdnInfos
             from pdn in pdnInfos.DefaultIfEmpty()
             where prd.CreatedOn >= request.StartDate && prd.CreatedOn < request.EndDate
+            orderby prd.CreatedOn descending 
             select prd.Id;
 
         var productIds = await query.ToArrayAsync(token);

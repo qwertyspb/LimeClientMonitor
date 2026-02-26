@@ -44,20 +44,21 @@ public class DoubleSendPaymentsQuery(HandlerContext context)
             };
 
         var result = (await query.ToArrayAsync(token))
+            .OrderByDescending(x => x.ProcessedOn)
             .GroupBy(x => x.ContractNumber)
             .Select(grp => new DoubleSendPaymentsResponse
             {
                 ContractNumber = grp.Key,
-                Payments = grp.Select(x =>
-                    new DoubleSendPaymentDto
-                    {
-                        PaymentId = x.PaymentId,
-                        CounterpartyType = x.CounterpartyType.ToType<CounterpartyType>(),
-                        PaymentWayType = x.Way.ToType<PaymentWayType>(),
-                        ProcessedOn = x.ProcessedOn
-                    }).ToArray()
-            })
-            .ToArray();
+                Payments = grp.OrderBy(x => x.PaymentId)
+                    .Select(x =>
+                        new DoubleSendPaymentDto
+                        {
+                            PaymentId = x.PaymentId,
+                            CounterpartyType = x.CounterpartyType.ToType<CounterpartyType>(),
+                            PaymentWayType = x.Way.ToType<PaymentWayType>(),
+                            ProcessedOn = x.ProcessedOn
+                        }).ToArray()
+            }).ToArray();
 
         return result;
     }

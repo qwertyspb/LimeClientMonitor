@@ -57,6 +57,7 @@ public class ProductsNotAppliedToApprovalsQuery(HandlerContext context)
                 ApplicationId = x.ApplicationId,
                 ProductCreatedOn = x.ProductCreatedOn
             })
+            .OrderByDescending(x => x.ProductCreatedOn)
             .ToArray();
 
         return new ProductsNotAppliedToApprovalsResponse
