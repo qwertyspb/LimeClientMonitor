@@ -3,14 +3,13 @@
 import Sidebar, {
   SidebarItem,
 } from "@/app/(main)/dashboard/_components/sidebar";
-import { backgroundColor } from "@/constants/design/common-design-constants";
 import {
   ROUTE_DASHBOARD_APPLICATIONS,
   ROUTE_DASHBOARD_PAYMENTS,
   ROUTE_DASHBOARD_PDN,
   ROUTE_DASHBOARD_RECEIPTS,
 } from "@/constants/page-routes-constants";
-import { Box, Theme } from "@chakra-ui/react";
+import { Box } from "@chakra-ui/react";
 import {
   FileUserIcon,
   ReceiptRussianRubleIcon,
@@ -54,7 +53,7 @@ export default function MainLayout({ children }: { children: ReactNode }) {
   const width = sidebarState?.isOpen ? "200px" : "60px";
 
   return (
-    <Box minH="100vh" w="100vw" overflowX="hidden">
+    <Box minH="100vh" maxW="100vw" overflowX="hidden">
       <Sidebar
         items={menuItems}
         sidebarState={sidebarState}
