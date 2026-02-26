@@ -163,84 +163,142 @@ export function CollapsibleDataSection({
 
           <Spacer />
 
-          {sectionState.isOpen && chartData && (
-            <Tabs.Root
-              value={sectionState.viewMode}
-              onValueChange={(e) =>
-                setSectionState({
-                  ...sectionState,
-                  viewMode: e.value as "table" | "chart",
-                })
-              }
-              size="sm"
-              variant="subtle"
-            >
-              <Tabs.List gap={1}>
-                <Tabs.Trigger
-                  value="table"
-                  color="white"
-                  _selected={{ color: "white", bg: "gray.600" }}
-                  _hover={{ bg: "gray.500" }}
-                >
-                  <Icon as={Table2} boxSize={4} />
-                </Tabs.Trigger>
-                <Tabs.Trigger
-                  value="chart"
-                  color="white"
-                  _selected={{ color: "white", bg: "gray.600" }}
-                  _hover={{ bg: "gray.500" }}
-                >
-                  <Icon as={ChartLine} boxSize={4} />
-                </Tabs.Trigger>
-              </Tabs.List>
-            </Tabs.Root>
-          )}
+          <Flex alignItems="center" gap={2}>
+            {/* Таблицы/График */}
+            {sectionState.isOpen && chartData && (
+              <Tabs.Root
+                value={sectionState.viewMode}
+                onValueChange={(e) =>
+                  setSectionState({
+                    ...sectionState,
+                    viewMode: e.value as "table" | "chart",
+                  })
+                }
+                size="sm"
+                variant="subtle"
+              >
+                <Tabs.List gap={1}>
+                  <Tabs.Trigger
+                    value="table"
+                    color="white"
+                    _selected={{ color: "white", bg: "gray.600" }}
+                    _hover={{ bg: "gray.500" }}
+                  >
+                    <Icon as={Table2} boxSize={4} />
+                  </Tabs.Trigger>
+                  <Tabs.Trigger
+                    value="chart"
+                    color="white"
+                    _selected={{ color: "white", bg: "gray.600" }}
+                    _hover={{ bg: "gray.500" }}
+                  >
+                    <Icon as={ChartLine} boxSize={4} />
+                  </Tabs.Trigger>
+                </Tabs.List>
+              </Tabs.Root>
+            )}
 
-          {sectionState.isOpen && sectionState.viewMode === "chart" && (
-            <Select.Root
-              collection={timeStepCollection}
-              size="sm"
-              width="140px"
-              value={[sectionState.timeStep || "day"]}
-              onValueChange={(e) =>
-                setSectionState({
-                  ...sectionState,
-                  timeStep: e.value[0] as TimeStep,
-                })
-              }
-            >
-              <Select.Trigger>
-                <Select.ValueText />
-              </Select.Trigger>
-
-              <Select.Content>
-                {timeStepCollection.items.map((item) => (
-                  <Select.Item item={item} key={item.value}>
-                    {item.label}
-                  </Select.Item>
-                ))}
-              </Select.Content>
-            </Select.Root>
-          )}
-
-          {sectionState.isOpen && (
-            <CustomPopover.Root
-              open={isDateRangePickerOpen}
-              onOpenChange={(e) => setIsDateRangePickerOpen(e.open)}
-              positioning={{ placement: "bottom-start" }}
-            >
-              <CustomPopover.Trigger asChild>
-                <IconButton
-                  size="2xl"
-                  aria-label="Указать даты"
-                  variant="ghost"
-                  mt="2px"
-                  color={shouldHighlightCalendar ? "red.500" : "gray.300"}
-                  bg={
-                    shouldHighlightCalendar
-                      ? "rgba(221, 52, 33, 0.23)"
-                      : "transparent"
+            {/* Селект шага */}
+            {sectionState.isOpen && sectionState.viewMode === "chart" && (
+              <Box ml={1} position="relative">
+                {" "}
+                {/* обертка position relative */}
+                <Select.Root
+                  collection={timeStepCollection}
+                  size="sm"
+                  width="140px"
+                  value={[sectionState.timeStep || "day"]}
+                  onValueChange={(e) =>
+                    setSectionState({
+                      ...sectionState,
+                      timeStep: e.value[0] as TimeStep,
+                    })
                   }
+                >
+                  <Select.Trigger
+                    cursor="pointer"
+                    bg="gray.600"
+                    color="white"
+                    _hover={{ bg: "gray.500", color: "white" }}
+                    _active={{ bg: "gray.400" }}
+                  >
+                    <Select.ValueText />
+                  </Select.Trigger>
+
+                  <Select.Content
+                    style={{
+                      position: "absolute", // абсолютное позиционирование
+                      top: "100%", // сразу под триггером
+                      left: 0,
+                      zIndex: 1000,
+                      maxHeight: 200,
+                      overflowY: "auto",
+                    }}
+                  >
+                    {timeStepCollection.items.map((item) => (
+                      <Select.Item item={item} key={item.value}>
+                        {item.label}
+                      </Select.Item>
+                    ))}
+                  </Select.Content>
+                </Select.Root>
+              </Box>
+            )}
+
+            {/* Кнопка выбора даты */}
+            {sectionState.isOpen && (
+              <CustomPopover.Root
+                open={isDateRangePickerOpen}
+                onOpenChange={(e) => setIsDateRangePickerOpen(e.open)}
+                positioning={{ placement: "bottom-start" }}
+              >
+                <CustomPopover.Trigger asChild>
+                  <IconButton
+                    size="2xl"
+                    aria-label="Указать даты"
+                    variant="ghost"
+                    mt="2px"
+                    color={shouldHighlightCalendar ? "red.500" : "gray.300"}
+                    bg={
+                      shouldHighlightCalendar
+                        ? "rgba(221, 52, 33, 0.23)"
+                        : "transparent"
+                    }
+                    _hover={{
+                      color: "white",
+                      bg: "gray.600",
+                    }}
+                    _active={{
+                      bg: "gray.500",
+                    }}
+                  >
+                    <CalendarSearch />
+                  </IconButton>
+                </CustomPopover.Trigger>
+
+                <CustomPopover.Content w="400px">
+                  <DateRangePicker
+                    dateRangePickerState={sectionState.dateRangePickerState}
+                    onSubmit={onDatePickerSubmit}
+                    onValidityChange={setIsDateRangeValid}
+                  />
+                </CustomPopover.Content>
+              </CustomPopover.Root>
+            )}
+
+            {/* Кнопка обновить */}
+            {sectionState.isOpen && (
+              <Tooltip
+                content="Обновить"
+                openDelay={1000}
+                positioning={{ placement: "bottom" }}
+              >
+                <IconButton
+                  aria-label="Обновить"
+                  variant="ghost"
+                  size="2xl"
+                  color="gray.300"
+                  mt="2px"
                   _hover={{
                     color: "white",
                     bg: "gray.600",
@@ -248,47 +306,13 @@ export function CollapsibleDataSection({
                   _active={{
                     bg: "gray.500",
                   }}
+                  onClick={() => onRefresh(sectionState.dateRangePickerState)}
                 >
-                  <CalendarSearch />
+                  <RefreshCcw />
                 </IconButton>
-              </CustomPopover.Trigger>
-
-              <CustomPopover.Content w="400px">
-                <DateRangePicker
-                  dateRangePickerState={sectionState.dateRangePickerState}
-                  onSubmit={onDatePickerSubmit}
-                  onValidityChange={setIsDateRangeValid}
-                />
-              </CustomPopover.Content>
-            </CustomPopover.Root>
-          )}
-
-          {sectionState.isOpen && (
-            <Tooltip
-              content="Обновить"
-              openDelay={1000}
-              positioning={{ placement: "bottom" }}
-            >
-              <IconButton
-                aria-label="Обновить"
-                variant="ghost"
-                size="2xl"
-                color="gray.300"
-                mt="2px"
-                mr={3}
-                _hover={{
-                  color: "white",
-                  bg: "gray.600",
-                }}
-                _active={{
-                  bg: "gray.500",
-                }}
-                onClick={() => onRefresh(sectionState.dateRangePickerState)}
-              >
-                <RefreshCcw />
-              </IconButton>
-            </Tooltip>
-          )}
+              </Tooltip>
+            )}
+          </Flex>
         </Flex>
 
         <Collapsible.Content>
