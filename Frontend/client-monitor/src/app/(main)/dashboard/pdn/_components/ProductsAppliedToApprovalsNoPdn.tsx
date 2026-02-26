@@ -23,6 +23,7 @@ import { Text } from "@chakra-ui/react";
 import { GridColumn } from "../../_interfaces/gridColumn";
 import { GroupColumn } from "../../_interfaces/groupColumn";
 import { DataGridRow } from "../../_components/data-grid-row";
+import { aggregateByTimeStep } from "@/helpers/timeSeriesAggregator";
 
 // #region Константы отображения
 const OUTER_GRID = "180px 1fr";
@@ -74,7 +75,12 @@ export default function ProductsAppliedToApprovalsNoPdn() {
   const [sectionState, setSectionState] =
     useSessionStorage<CollapsibleSectionState>(
       `${COLLAPSIBLE_SECTION_STORAGE_KEY}_ProductsAppliedToApprovalsNoPdn`,
-      { isOpen: false, dateRangePickerState: null },
+      {
+        isOpen: false,
+        dateRangePickerState: null,
+        viewMode: "table",
+        timeStep: "day",
+      },
     );
 
   const fetchData = useCallback(
@@ -124,6 +130,18 @@ export default function ProductsAppliedToApprovalsNoPdn() {
     refresh(true, updateDatePickerState);
   };
 
+  const dateRange = sectionState.dateRangePickerState;
+  const chartData =
+    dateRange?.startDate && dateRange?.endDate
+      ? aggregateByTimeStep({
+          items: productsWithApprovalsNoPdn?.products ?? [],
+          getDate: (p) => p.productCreatedOn,
+          step: sectionState.timeStep || "day",
+          rangeStart: new Date(dateRange.startDate),
+          rangeEnd: new Date(dateRange.endDate),
+        })
+      : [];
+
   // #region Рендер
   return (
     <CollapsibleDataSection
@@ -135,6 +153,7 @@ export default function ProductsAppliedToApprovalsNoPdn() {
       onRefresh={onRefresh}
       sectionState={sectionState}
       setSectionState={(s) => setSectionState(s)}
+      chartData={chartData}
     >
       <DataGridHeader
         loneHeaders={LONE_HEADERS}

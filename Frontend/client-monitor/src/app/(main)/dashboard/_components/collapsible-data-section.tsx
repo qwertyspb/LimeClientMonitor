@@ -3,22 +3,33 @@
 import {
   Box,
   Collapsible,
+  createListCollection,
   Flex,
   Icon,
   IconButton,
+  Select,
   Spacer,
   Spinner,
   Stack,
+  Tabs,
   Text,
 } from "@chakra-ui/react";
 import { LuChevronRight } from "react-icons/lu";
 import { ReactNode, useState } from "react";
 import { CollapsibleSectionState } from "../_interfaces/collapsibleSectionState";
-import { CalendarSearch, Info, RefreshCcw } from "lucide-react";
+import {
+  CalendarSearch,
+  ChartLine,
+  Info,
+  RefreshCcw,
+  Table2,
+} from "lucide-react";
 import { Tooltip } from "@/components/ui/tooltip";
 import { CustomPopover } from "@/components/ui/popover";
 import DateRangePicker from "@/components/ui/date-range-picker";
 import { DateRangePickerState } from "../_interfaces/dateRangePickerState";
+import { CaseTimeChart, CaseTimeChartPoint } from "./case-time-chart";
+import { TimeStep } from "@/helpers/timeSeriesAggregator";
 
 export enum DataLoadState {
   Loading = "loading",
@@ -37,6 +48,7 @@ interface CollapsibleDataSectionProps {
   onRefresh: (updateDatePickerState: DateRangePickerState | null) => void;
   sectionState: CollapsibleSectionState;
   setSectionState: (state: CollapsibleSectionState) => void;
+  chartData?: CaseTimeChartPoint[];
 }
 
 export function CollapsibleDataSection({
@@ -49,6 +61,7 @@ export function CollapsibleDataSection({
   setSectionState,
   emptyText = "Нет данных",
   errorText = "Произошла ошибка",
+  chartData,
 }: CollapsibleDataSectionProps) {
   const [isDateRangePickerOpen, setIsDateRangePickerOpen] = useState(false);
   const [isDateRangeValid, setIsDateRangeValid] = useState(false);
@@ -87,6 +100,15 @@ export function CollapsibleDataSection({
     setIsDateRangePickerOpen(false);
     onRefresh(updateDatePickerState);
   };
+
+  const timeStepCollection = createListCollection({
+    items: [
+      { label: "Час", value: "hour" },
+      { label: "День", value: "day" },
+      { label: "Неделя", value: "week" },
+      { label: "Месяц", value: "month" },
+    ],
+  });
 
   return (
     <Box w="100%" p={2} bgColor="gray.700" borderRadius="md">
@@ -140,6 +162,66 @@ export function CollapsibleDataSection({
           )}
 
           <Spacer />
+
+          {sectionState.isOpen && chartData && (
+            <Tabs.Root
+              value={sectionState.viewMode}
+              onValueChange={(e) =>
+                setSectionState({
+                  ...sectionState,
+                  viewMode: e.value as "table" | "chart",
+                })
+              }
+              size="sm"
+              variant="subtle"
+            >
+              <Tabs.List gap={1}>
+                <Tabs.Trigger
+                  value="table"
+                  color="white"
+                  _selected={{ color: "white", bg: "gray.600" }}
+                  _hover={{ bg: "gray.500" }}
+                >
+                  <Icon as={Table2} boxSize={4} />
+                </Tabs.Trigger>
+                <Tabs.Trigger
+                  value="chart"
+                  color="white"
+                  _selected={{ color: "white", bg: "gray.600" }}
+                  _hover={{ bg: "gray.500" }}
+                >
+                  <Icon as={ChartLine} boxSize={4} />
+                </Tabs.Trigger>
+              </Tabs.List>
+            </Tabs.Root>
+          )}
+
+          {sectionState.isOpen && sectionState.viewMode === "chart" && (
+            <Select.Root
+              collection={timeStepCollection}
+              size="sm"
+              width="140px"
+              value={[sectionState.timeStep || "day"]}
+              onValueChange={(e) =>
+                setSectionState({
+                  ...sectionState,
+                  timeStep: e.value[0] as TimeStep,
+                })
+              }
+            >
+              <Select.Trigger>
+                <Select.ValueText />
+              </Select.Trigger>
+
+              <Select.Content>
+                {timeStepCollection.items.map((item) => (
+                  <Select.Item item={item} key={item.value}>
+                    {item.label}
+                  </Select.Item>
+                ))}
+              </Select.Content>
+            </Select.Root>
+          )}
 
           {sectionState.isOpen && (
             <CustomPopover.Root
@@ -225,7 +307,13 @@ export function CollapsibleDataSection({
                 mt="2"
                 borderColor="gray.400"
               >
-                {content}
+                {(!sectionState.viewMode ||
+                  sectionState.viewMode === "table") &&
+                  content}
+
+                {sectionState.viewMode === "chart" &&
+                  dataLoadState === DataLoadState.Success &&
+                  chartData && <CaseTimeChart data={chartData} />}
               </Stack>
             </Box>
           </Box>
