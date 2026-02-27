@@ -22,6 +22,8 @@ import { Text } from "@chakra-ui/react";
 import { DataGridRow } from "../../_components/data-grid-row";
 import { GroupColumn } from "../../_interfaces/groupColumn";
 import { aggregateByTimeStep } from "@/helpers/timeSeriesAggregator";
+import { SectionViewMode } from "@/enums/SectionViewMode";
+import { TimeStep } from "@/enums/TimeStep";
 
 // #region Константы отображения
 const OUTER_GRID = "180px 1fr";
@@ -76,8 +78,8 @@ export default function ProductsNotAppliedToApprovals() {
       {
         isOpen: false,
         dateRangePickerState: null,
-        timeStep: "day",
-        viewMode: "table",
+        timeStep: TimeStep.Day,
+        viewMode: SectionViewMode.Table,
       },
     );
 
@@ -132,7 +134,7 @@ export default function ProductsNotAppliedToApprovals() {
       ? aggregateByTimeStep({
           items: productsNotAppliedToApprovals?.products ?? [],
           getDate: (p) => p.productCreatedOn,
-          step: sectionState.timeStep || "day",
+          step: sectionState.timeStep || TimeStep.Day,
           rangeStart: new Date(dateRange.startDate),
           rangeEnd: new Date(dateRange.endDate),
         })

@@ -24,6 +24,8 @@ import { GridColumn } from "../../_interfaces/gridColumn";
 import { GroupColumn } from "../../_interfaces/groupColumn";
 import { DataGridRow } from "../../_components/data-grid-row";
 import { aggregateByTimeStep } from "@/helpers/timeSeriesAggregator";
+import { SectionViewMode } from "@/enums/SectionViewMode";
+import { TimeStep } from "@/enums/TimeStep";
 
 // #region Константы отображения
 const OUTER_GRID = "180px 1fr";
@@ -78,8 +80,8 @@ export default function ProductsAppliedToApprovalsNoPdn() {
       {
         isOpen: false,
         dateRangePickerState: null,
-        viewMode: "table",
-        timeStep: "day",
+        viewMode: SectionViewMode.Table,
+        timeStep: TimeStep.Day,
       },
     );
 
@@ -136,7 +138,7 @@ export default function ProductsAppliedToApprovalsNoPdn() {
       ? aggregateByTimeStep({
           items: productsWithApprovalsNoPdn?.products ?? [],
           getDate: (p) => p.productCreatedOn,
-          step: sectionState.timeStep || "day",
+          step: sectionState.timeStep || TimeStep.Day,
           rangeStart: new Date(dateRange.startDate),
           rangeEnd: new Date(dateRange.endDate),
         })

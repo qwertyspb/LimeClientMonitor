@@ -1,4 +1,4 @@
-export type TimeStep = "hour" | "day" | "week" | "month";
+import { TimeStep } from "@/enums/TimeStep";
 
 export interface TimeSeriesPoint {
   date: string;
@@ -59,22 +59,22 @@ function normalizeToStepStart(date: Date, step: TimeStep): Date {
   const d = new Date(date);
 
   switch (step) {
-    case "hour":
+    case TimeStep.Hour:
       d.setMinutes(0, 0, 0);
       break;
 
-    case "day":
+    case TimeStep.Day:
       d.setHours(0, 0, 0, 0);
       break;
 
-    case "week": {
+    case TimeStep.Week: {
       const day = d.getDay() || 7;
       d.setDate(d.getDate() - (day - 1));
       d.setHours(0, 0, 0, 0);
       break;
     }
 
-    case "month":
+    case TimeStep.Month:
       d.setDate(1);
       d.setHours(0, 0, 0, 0);
       break;
@@ -87,19 +87,19 @@ function incrementImmutable(date: Date, step: TimeStep): Date {
   const d = new Date(date);
 
   switch (step) {
-    case "hour":
+    case TimeStep.Hour:
       d.setHours(d.getHours() + 1);
       break;
 
-    case "day":
+    case TimeStep.Day:
       d.setDate(d.getDate() + 1);
       break;
 
-    case "week":
+    case TimeStep.Week:
       d.setDate(d.getDate() + 7);
       break;
 
-    case "month":
+    case TimeStep.Month:
       d.setMonth(d.getMonth() + 1);
       break;
   }
@@ -114,16 +114,16 @@ function formatKey(date: Date, step: TimeStep): string {
   const hour = String(date.getHours()).padStart(2, "0");
 
   switch (step) {
-    case "hour":
+    case TimeStep.Hour:
       return `${year}-${month}-${day} ${hour}:00`;
 
-    case "day":
+    case TimeStep.Day:
       return `${year}-${month}-${day}`;
 
-    case "week":
+    case TimeStep.Week:
       return `${year}-${month}-${day}`;
 
-    case "month":
+    case TimeStep.Month:
       return `${year}-${month}`;
   }
 }

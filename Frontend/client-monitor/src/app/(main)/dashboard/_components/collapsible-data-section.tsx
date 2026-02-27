@@ -29,7 +29,8 @@ import { CustomPopover } from "@/components/ui/popover";
 import DateRangePicker from "@/components/ui/date-range-picker";
 import { DateRangePickerState } from "../_interfaces/dateRangePickerState";
 import { CaseTimeChart, CaseTimeChartPoint } from "./case-time-chart";
-import { TimeStep } from "@/helpers/timeSeriesAggregator";
+import { SectionViewMode } from "@/enums/SectionViewMode";
+import { TimeStep } from "@/enums/TimeStep";
 
 export enum DataLoadState {
   Loading = "loading",
@@ -171,7 +172,7 @@ export function CollapsibleDataSection({
                 onValueChange={(e) =>
                   setSectionState({
                     ...sectionState,
-                    viewMode: e.value as "table" | "chart",
+                    viewMode: e.value as SectionViewMode,
                   })
                 }
                 size="sm"
@@ -179,7 +180,7 @@ export function CollapsibleDataSection({
               >
                 <Tabs.List gap={1}>
                   <Tabs.Trigger
-                    value="table"
+                    value={SectionViewMode.Table}
                     color="white"
                     _selected={{ color: "white", bg: "gray.600" }}
                     _hover={{ bg: "gray.500" }}
@@ -187,7 +188,7 @@ export function CollapsibleDataSection({
                     <Icon as={Table2} boxSize={4} />
                   </Tabs.Trigger>
                   <Tabs.Trigger
-                    value="chart"
+                    value={SectionViewMode.Chart}
                     color="white"
                     _selected={{ color: "white", bg: "gray.600" }}
                     _hover={{ bg: "gray.500" }}
@@ -199,62 +200,63 @@ export function CollapsibleDataSection({
             )}
 
             {/* Селект шага */}
-            {sectionState.isOpen && sectionState.viewMode === "chart" && (
-              <Box ml={1} position="relative" w="100px">
-                <Select.Root
-                  collection={timeStepCollection}
-                  size="sm"
-                  value={[sectionState.timeStep || "day"]}
-                  onValueChange={(e) =>
-                    setSectionState({
-                      ...sectionState,
-                      timeStep: e.value[0] as TimeStep,
-                    })
-                  }
-                >
-                  <Select.Trigger
-                    cursor="pointer"
-                    bg="gray.600"
-                    color="white"
-                    _hover={{ bg: "gray.500", color: "white" }}
-                    _active={{ bg: "gray.400" }}
+            {sectionState.isOpen &&
+              sectionState.viewMode === SectionViewMode.Chart && (
+                <Box ml={1} position="relative" w="100px">
+                  <Select.Root
+                    collection={timeStepCollection}
+                    size="sm"
+                    value={[sectionState.timeStep || "day"]}
+                    onValueChange={(e) =>
+                      setSectionState({
+                        ...sectionState,
+                        timeStep: e.value[0] as TimeStep,
+                      })
+                    }
                   >
-                    <Select.ValueText />
-                  </Select.Trigger>
+                    <Select.Trigger
+                      cursor="pointer"
+                      bg="gray.600"
+                      color="white"
+                      _hover={{ bg: "gray.500", color: "white" }}
+                      _active={{ bg: "gray.400" }}
+                    >
+                      <Select.ValueText />
+                    </Select.Trigger>
 
-                  <Select.Content
-                    style={{
-                      position: "absolute",
-                      top: "100%",
-                      left: 0,
-                      zIndex: 1000,
-                      maxHeight: 200,
-                      overflowY: "auto",
-                    }}
-                    minW="100%"
-                    bg="white"
-                  >
-                    {timeStepCollection.items.map((item) => (
-                      <Select.Item
-                        item={item}
-                        key={item.value}
-                        color="black"
-                        _highlighted={{
-                          bg: "gray.200", // <-- цвет при наведении
-                          color: "black",
-                        }}
-                        _selected={{
-                          bg: "gray.300", // <-- цвет выбранного элемента
-                          color: "black",
-                        }}
-                      >
-                        {item.label}
-                      </Select.Item>
-                    ))}
-                  </Select.Content>
-                </Select.Root>
-              </Box>
-            )}
+                    <Select.Content
+                      style={{
+                        position: "absolute",
+                        top: "100%",
+                        left: 0,
+                        zIndex: 1000,
+                        maxHeight: 200,
+                        overflowY: "auto",
+                      }}
+                      minW="100%"
+                      bg="white"
+                    >
+                      {timeStepCollection.items.map((item) => (
+                        <Select.Item
+                          item={item}
+                          key={item.value}
+                          color="black"
+                          _highlighted={{
+                            bg: "gray.200", // <-- цвет при наведении
+                            color: "black",
+                          }}
+                          _selected={{
+                            bg: "gray.300", // <-- цвет выбранного элемента
+                            color: "black",
+                          }}
+                        >
+                          {item.label}
+                        </Select.Item>
+                      ))}
+                    </Select.Content>
+                  </Select.Root>
+                </Box>
+              )}
 
             {/* Кнопка выбора даты */}
             {sectionState.isOpen && (
@@ -343,10 +345,10 @@ export function CollapsibleDataSection({
                 borderColor="gray.400"
               >
                 {(!sectionState.viewMode ||
-                  sectionState.viewMode === "table") &&
+                  sectionState.viewMode === SectionViewMode.Table) &&
                   content}
 
-                {sectionState.viewMode === "chart" &&
+                {sectionState.viewMode === SectionViewMode.Chart &&
                   (dataLoadState !== DataLoadState.Success
                     ? content
                     : chartData && <CaseTimeChart data={chartData} />)}

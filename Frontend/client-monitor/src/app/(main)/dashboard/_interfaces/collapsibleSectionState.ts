@@ -1,7 +1,6 @@
-import { TimeStep } from "@/helpers/timeSeriesAggregator";
+import { TimeStep } from "@/enums/TimeStep";
 import { DateRangePickerState } from "./dateRangePickerState";
-
-export type SectionViewMode = "table" | "chart";
+import { SectionViewMode } from "@/enums/SectionViewMode";
 
 export interface CollapsibleSectionState {
   isOpen: boolean;
